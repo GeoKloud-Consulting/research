@@ -1,4 +1,4 @@
-.store-cover{background:linear-gradient(90deg,#06192fee 0%,#06192fce 46%,#06192f38),url(assets/river-landscape.webp) center 45%/cover;color:white;padding:clamp(38px,5.6vw,84px) 0}
+.store-cover{background:linear-gradient(90deg,#06192fee 0%,#06192fce 46%,#06192f38),url(assets/river-landscape.webp?v=3b4d55ca) center 45%/cover;color:white;padding:clamp(38px,5.6vw,84px) 0}
 .store-cover .breadcrumbs,.store-cover .breadcrumbs a{color:#c8e3fc}
 .store-cover h1{margin:28px 0 18px;line-height:1.03}
 .store-cover p{font-size:clamp(1rem,1.45vw,1.26rem);max-width:590px;color:#edf6ff;margin-bottom:28px}

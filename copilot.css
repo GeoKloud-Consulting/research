@@ -1,4 +1,4 @@
-.pilot-hero{color:white;background:linear-gradient(105deg,#071b35 12%,#071b35de 58%,#071b3559),url(assets/river-landscape.webp) center 48%/cover;padding:clamp(32px,5vw,76px) 0}
+.pilot-hero{color:white;background:linear-gradient(105deg,#071b35 12%,#071b35de 58%,#071b3559),url(assets/river-landscape.webp?v=3b4d55ca) center 48%/cover;padding:clamp(32px,5vw,76px) 0}
 .pilot-hero a,.examples{color:#c4e2ff}
 .pilot-hero h1{font:500 clamp(2.5rem,6vw,5rem)/1.08 Georgia,serif;letter-spacing:-.045em;margin:22px 0 14px;color:white}
 .pilot-hero p{max-width:62ch;font-size:1.12rem}
