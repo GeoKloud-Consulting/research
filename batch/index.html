@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Submission comparison · GeoKloud Research</title>
+<link rel="stylesheet" href="/research.css">
+<style>
+body{background:#f3f7fb;color:#102a45}
+main{width:min(1080px,92%);margin:auto;padding:2rem 0 5rem}
+main h1{font-size:clamp(2rem,4vw,3.5rem);margin:1rem 0}
+main h2{font-size:1.45rem;margin:.25rem 0 .7rem}
+main p{margin:.55rem 0}
+.panel{background:white;padding:clamp(1rem,3vw,2rem);border:1px solid #c9d7e4;border-radius:14px;margin:1rem 0}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+.columns>*{min-width:0;overflow-wrap:anywhere}
+main label,main summary{display:block;font-weight:700;margin:.8rem 0 .35rem}
+main summary{display:list-item;cursor:pointer;color:#124e78}
+main :is(input,select){width:100%;min-height:46px;padding:.6rem;border:1px solid #96aec5;border-radius:6px;background:white;color:inherit}
+main button{cursor:pointer;padding:.7rem 1rem;margin:.5rem .3rem .25rem 0;border-radius:7px;font-weight:700;background:#145885;color:white;border:1px solid #145885}
+main button[type=reset]{background:white;color:#145885}
+main button:disabled{opacity:.6}
+main .hint{color:#40566c;font-size:.94rem}
+#report{overflow-wrap:anywhere}
+#report details{padding:.7rem 0;border-top:1px solid #dae4ee}
+#report mark{background:#fff0a9;color:#142c42}
+#report .columns{padding:1rem;background:#f2f7fb;border-radius:6px;margin-bottom:.7rem}
+[hidden]{display:none!important}
+@media(max-width:700px){.columns{grid-template-columns:1fr}}
+</style>
+<script defer src="/manuscript.js?v=5"></script>
+<script defer src="review.js"></script>
+</head>
+<body><main>
+<a href="/integrity/">← Research Integrity Centre</a>
+<h1>Compare submissions</h1>
+<p>Institutional pilot · Review shared wording within an authorised collection. No online publication search runs here.</p>
+<form id="compare" class="panel">
+<div class="columns"><div>
+<label for="mode">Comparison</label>
+<select id="mode"><option value="class">Every pair in a class</option><option value="reference">One draft against reference files</option></select>
+<div id="draft-field" hidden><label for="draft">Draft manuscript</label><input id="draft" type="file" accept=".pdf,.docx,.txt"></div>
+<label for="files" id="file-label">Student submissions</label>
+<input id="files" type="file" multiple accept=".pdf,.docx,.txt" required>
+<p class="hint">Use 2–40 files in total. Searchable PDF, DOCX or TXT. Up to 20 MB each and 250,000 words per batch.</p>
+</div><div>
+<label for="template">Shared assignment or template (optional)</label>
+<input id="template" type="file" accept=".pdf,.docx,.txt">
+<p class="hint">Six consecutive template words exclude that passage from both coverage calculations. Exclusions never join separate passages.</p>
+<p>Use only documents you have permission to compare. Files are read on this device. PDF and Word readers load from jsDelivr. Use anonymised filenames and protect downloaded reports, which contain excerpts.</p>
+</div></div>
+<button id="start">Compare documents</button><button type="reset">Clear files and results</button>
+<p id="status" role="status"></p>
+</form>
+<section class="panel" id="output" hidden>
+<button id="save">Download review (HTML)</button>
+<div id="report"></div>
+</section>
+</main></body></html>
