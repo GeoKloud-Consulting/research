@@ -1,0 +1,97 @@
+(function(root){
+'use strict';
+const words=text=>Array.from(text.matchAll(/[\p{L}\p{N}]+/gu),m=>({key:m[0].toLowerCase(),start:m.index,end:m.index+m[0].length}));
+const stem=w=>w.length>4?w.replace(/s$/,''):w;
+const terms=s=>new Set(words(s).map(t=>stem(t.key)).filter(w=>w.length>2));
+function rank(title,abstract,queries){
+ const head=terms(title),text=title+' '+abstract.slice(0,3000),all=terms(text);
+ const sequence=words(text).map(t=>stem(t.key));
+ const pairs=new Set(sequence.slice(1).map((word,i)=>sequence[i]+' '+word));
+ let best=0;
+ for(const q of queries){
+  const keys=[...terms(q)];
+  const h=keys.filter(k=>head.has(k)).length,n=keys.filter(k=>all.has(k)).length;
+  const phrases=keys.slice(1).filter((word,i)=>pairs.has(keys[i]+' '+word)).length;
+  if(!keys.length||n<Math.min(2,keys.length))continue;
+  if(keys.length>=5&&n<4&&!phrases)continue;
+  if(h>=Math.min(2,keys.length)||h&&n>=3||n>=4)best=Math.max(best,3*h+n+2*n/keys.length+phrases*2);
+ }
+ return best;
+}
+function engine(body,repeat=false){
+ const tokens=words(body),keys=tokens.map(t=>t.key),covered=new Uint8Array(keys.length);
+ if(keys.length<10)throw Error('Add at least 10 words to the manuscript above.');
+ const anchors=new Map(),matches=[],sources=[],repeats=new Set();
+ const gram=(a,i,n)=>a.slice(i,i+n).join(' ');
+ const excerpt=(text,t,i,n)=>text.slice(t[i].start,t[i+n-1].end);
+ function record(source,i,n,near=''){
+  const start=tokens[i].start,end=tokens[i+n-1].end;
+  const context=body.slice(Math.max(0,start-90),end+90);
+  const cited=/\[(?:R?\d[\d,\s–—-]*)\]|\([^()\n]{0,65}\b(?:19|20)\d{2}[a-z]?\b[^()\n]{0,20}\)/i.test(context);
+  matches.push({source:source||'Internal repetition',internal:!source,near,position:i+1,text:body.slice(start,end),
+   note:!source?'Review repeated wording.':cited?'Nearby citation pattern. Verify attribution.':'No nearby citation pattern detected. Check attribution.'});
+ }
+ // All exact hits are counted, even when common short anchors are skipped for fuzzy matching.
+ const exact=new Map();
+ for(let i=0;i+10<=keys.length;i++){
+  const key=gram(keys,i,10);
+  if(!exact.has(key))exact.set(key,[]);
+  const list=exact.get(key);
+  if(repeat&&list.length&&i>=list[0]+10)repeats.add(i);
+  list.push(i);
+  const a=gram(keys,i,3);
+  if(!anchors.has(a))anchors.set(a,[]);
+  if(anchors.get(a).length<=12)anchors.get(a).push(i);
+ }
+ function merge(hits,source,local){
+  let first=-1,last=-1;
+  for(const i of [...hits].sort((a,b)=>a-b)){
+   if(i>=last){
+    if(first>=0)record(source,first,last-first);
+    first=i;
+   }
+   last=i+10;
+   if(source){local.fill(1,i,last);covered.fill(1,i,last)}
+  }
+  if(first>=0)record(source,first,last-first);
+ }
+ if(repeat)merge(repeats,null);
+ function compare(source){
+  const other=words(source.text),a=other.map(t=>t.key);
+  if(a.length<10)return false;
+  const hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length);
+  for(let j=0;j+10<=a.length;j++){
+   const key=gram(a,j,10);
+   if(exact.has(key)&&!seen.has(key)){
+    seen.add(key);
+    for(const i of exact.get(key))hits.add(i);
+   }
+  }
+  merge(hits,source.name,local);
+  // Probe 12-word windows around a shared three-word anchor. Never add these to the score.
+  for(let j=0;j+3<=a.length;j++){
+   const positions=anchors.get(gram(a,j,3));
+   if(!positions||positions.length>12)continue;
+   for(const pos of positions){
+    if(local[pos])continue;
+    for(const offset of [0,3,6,9]){
+     const i=pos-offset,k=j-offset;
+     if(i<0||k<0||i+12>keys.length||k+12>a.length||local.subarray(i,i+12).some(Boolean))continue;
+     const window=keys.slice(i,i+12),candidate=a.slice(k,k+12);
+     const common=new Set(window.filter(w=>candidate.includes(w)));
+     if(common.size<9||window.filter(w=>common.has(w)).length<10)continue;
+     const pairs=new Set(candidate.slice(1).map((w,n)=>candidate[n]+' '+w));
+     if(window.slice(1).filter((w,n)=>pairs.has(window[n]+' '+w)).length<6)continue;
+     record(source.name,i,12,excerpt(source.text,other,k,12));
+     local.fill(1,i,i+12);break;
+    }
+   }
+  }
+  sources.push(source.name);
+  return true;
+ }
+ return {compare,finish:()=>({count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches})};
+}
+const api={engine,rank};
+if(typeof module==='object')module.exports=api;else root.GKMatcher=api;
+})(globalThis);
