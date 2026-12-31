@@ -69,13 +69,13 @@ function percent(n,d){
  if(n*100/d>=99.95)return '>99.9%';
  return n&&n*100/d<0.05?'<0.1%':(n*100/d).toFixed(1)+'%';
 }
-// Offer short excerpts from different thirds of the manuscript. Sharing is opt-in.
-function phrases(text){
+// Offer short excerpts from different sections of the manuscript. Sharing is opt-in.
+function phrases(text,parts=3){
  const sentences=text.split(/\n+|(?<=[.!?])\s+/).filter(s=>s.length>=60&&!/@|https?:|www\.|\d{5}|doi\b/i.test(s));
  const result=new Set();
- for(let part=0;part<3;part++){
+ for(let part=0;part<parts;part++){
   let best='',value=0;
-  for(const s of sentences.slice(Math.floor(part*sentences.length/3),Math.floor((part+1)*sentences.length/3))){
+  for(const s of sentences.slice(Math.floor(part*sentences.length/parts),Math.floor((part+1)*sentences.length/parts))){
    const a=words(s.slice(0,1200)).map(t=>t.key);
    for(let i=0;i+9<=a.length;i+=4){
     const q=a.slice(i,i+9).join(' ');

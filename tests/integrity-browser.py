@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit,unquote
 import json
 body='Farmers recorded rainfall totals along remote mountain slopes near forest boundaries and erosion sites.'
-errors=[]; requests=[]
+errors=[]; requests=[]; attempts=[]
 def route(r):
  u=urlsplit(r.request.url)
  if u.hostname=='test.local':
@@ -13,6 +13,19 @@ def route(r):
   return r.fulfill(path=str(f)) if f.is_file() else r.fulfill(status=204)
  requests.append(unquote(u.geturl()))
  result={'message':{'items':[]},'resultList':{'result':[]},'data':[]}
+ if '10.8888' in requests[-1] and u.hostname=='www.ebi.ac.uk':
+  import re
+  ids=re.findall(r'10.8888/test(\d+)',requests[-1])
+  result={'resultList':{'result':[{'doi':'10.8888/test'+i,'title':'Evidence '+i,'isOpenAccess':'Y','pmcid':'PMC88'+i} for i in ids]}}
+ if 'PMC880/fullTextXML' in u.path:
+  attempts.append('retry')
+  if len(attempts)==1:return r.fulfill(status=503,headers={'Access-Control-Allow-Origin':'*'})
+ if 'PMC881/fullTextXML' in u.path:
+  return r.fulfill(status=404,headers={'Access-Control-Allow-Origin':'*'})
+ if 'eutils.ncbi' in u.hostname:
+  return r.fulfill(body='<pmc-articleset><article><body><p>'+body+'</p></body></article></pmc-articleset>',headers={'Access-Control-Allow-Origin':'*'})
+ if 'holdthisquery' in requests[-1]:
+  return r.fulfill(status=503,headers={'Access-Control-Allow-Origin':'*'})
  if u.hostname=='api.semanticscholar.org':
   doi=u.path.split('DOI:')[-1]
   if doi.startswith('10.9999/demo'):
@@ -61,5 +74,30 @@ with sync_playwright() as p:
 
  assert '3 of 4 requested DOIs' in t.inner_text('#sim-summary')
  assert 'Abstracts · 3' in t.inner_text('#sim-summary')
+ assert t.locator('#sim-output').bounding_box()['y']>t.locator('#sim-form').bounding_box()['y']
+ t.set_viewport_size({'width':1350,'height':920})
+ t.fill('#refs','\n'.join('10.8888/test'+str(i) for i in range(13)))
+ t.fill('#sim-topic','forest change')
+ requests.clear()
+ t.click('#sim-run')
+ t.wait_for_selector('#sim-save',timeout=12000)
+ assert '13 of 13 requested DOIs compared · 13 article bodies' in t.inner_text('#sim-summary'),t.inner_text('#sim-summary')
+ assert len(attempts)==2
+ assert requests.index(next(u for u in requests if 'query.bibliographic' in u))>max(i for i,u in enumerate(requests) if 'fullTextXML' in u)
+ assert 'NCBI PMC' in t.text_content('#sim-results')
+ left=t.locator('#sim-form').bounding_box()
+ right=t.locator('#sim-output').bounding_box()
+ assert right['x']>=left['x']+left['width'] and abs(left['y']-right['y'])<5,(left,right)
+ t.fill('#refs','10.8888/test2')
+ t.fill('#sim-topic','holdthisquery')
+ t.click('#sim-run')
+ t.wait_for_function("document.querySelector('#sim-count').textContent.startsWith('1 online')")
+ t.click('#sim-end')
+ t.wait_for_selector('#sim-save')
+ assert 'Stopped' in t.inner_text('#sim-summary')
+ assert '1 of 1 requested DOIs compared' in t.inner_text('#sim-summary')
+ print('13 bodies, provider fallback, retry, layout and partial report passed')
+ t.wait_for_timeout(250)
+ assert 'Stopped' in t.inner_text('#sim-summary')
  assert not errors
  print('passed')

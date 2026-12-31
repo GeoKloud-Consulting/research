@@ -17,7 +17,7 @@
   <script src="/integrity-ui.js?v=5" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/matcher.js?v=30"></script><script defer src="/similarity.js?v=30"></script>
+<script defer src="/matcher.js?v=31"></script><script defer src="/similarity.js?v=31"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -49,9 +49,12 @@
 #sim-output .sim-match blockquote{margin:.6rem 0;padding:.7rem;background:#eff5fb}
 #sim-output .sim-match strong{display:block}
 #sim-output{min-width:0}
-#sim-output:has(.sim-metric){grid-column:1/-1}
-#similarity .suite-grid:has(.sim-metric){display:block}
-#similarity form:has(+ #sim-output .sim-metric){max-width:800px}
+#sim-status{font-size:.95rem;font-weight:600}
+#sim-live{border-left:4px solid #14629a;background:#eef6ff;padding:1rem}
+#sim-output progress{display:block;width:100%;accent-color:#14629a;margin:.8rem 0}
+#sim-summary p{margin:.5rem 0}
+#sim-results details{margin:1rem 0}
+@media(min-width:781px){#similarity .suite-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
 </style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -149,10 +152,13 @@
  </div></section>
 <section id="similarity" class="section integrity"><div class="wrap suite-grid">
  <form id="sim-form">
-  <h2>GeoKloud Research Integrity Engine 3.0</h2><p>Compare the manuscript above with publications or files you supply. Review shared passages alongside their sources.</p>
+  <h2>GeoKloud Research Integrity Engine 3.1</h2><p>Compare the manuscript above with publications or files you supply. Review shared passages alongside their sources.</p>
   <p>Upload or paste your <a href="#text-panel">manuscript above</a>, review the suggested terms, then start the comparison.</p>
   <label class="online-option"><input type="checkbox" id="sim-online" checked> Search online publications</label>
   <div id="sim-network">
+   <label for="sim-mode">Screening depth</label>
+   <select id="sim-mode"><option value="deep">Deep · broader article and paragraph searches</option><option value="quick">Quick · fewer searches and retries</option></select>
+   <p class="small">Cited papers come first. Stop at any time to review completed comparisons.</p>
    <label for="sim-title">Possible publication title</label>
    <input id="sim-title" maxlength="260" autocomplete="off" placeholder="Optional title search">
    <label for="sim-doi">DOI on the opening page</label>
@@ -162,16 +168,16 @@
    <input id="sim-topic" maxlength="180" autocomplete="off" placeholder="Add your manuscript or enter a topic">
    <p class="small">We suggest keywords on this device. Edit or remove sensitive terms before searching.</p>
    <label for="sim-passages">Additional paragraph keywords</label>
-   <textarea id="sim-passages" rows="3" maxlength="540" placeholder="Optional · one search per line"></textarea>
-   <p class="small">Up to three searches drawn from different parts of your draft. Remove any lines you don’t want to share.</p>
+   <textarea id="sim-passages" rows="4" maxlength="1800" placeholder="Optional · one search per line"></textarea>
+   <p class="small">Up to 12 keyword searches in Deep mode or three in Quick mode, one per line. Remove any lines you don’t want to share.</p>
    <label class="online-option"><input type="checkbox" id="sim-dois" checked> Include all detected reference DOIs</label>
    <div class="small" id="sim-ids"></div>
    <label><input type="checkbox" id="sim-share"> Also search Europe PMC for distinctive phrases</label>
    <div id="sim-excerpts" hidden><label for="sim-quotes">Review excerpts before sharing</label>
-   <textarea id="sim-quotes" rows="5" maxlength="460"></textarea>
-   <p class="small">Up to three lines of nine words each. Delete sensitive wording or turn off excerpt search. Editing the manuscript resets this option.</p></div>
+   <textarea id="sim-quotes" rows="5" maxlength="1900"></textarea>
+   <p class="small">Up to 12 lines in Deep mode or three in Quick mode, with nine words per line. Delete sensitive wording or turn off excerpt search. Editing the manuscript resets this option.</p></div>
    <div class="import-panel small" id="sim-privacy"><strong>What leaves your browser?</strong>
-    <p>When you click “Check online sources”, Crossref receives the displayed title, search terms and selected DOIs, including the opening DOI. Europe PMC receives the title, up to six keywords per search, selected DOIs, public article IDs and, only if you opt in, the excerpts above. DataCite receives the first keyword search and selected DOIs for fallback lookups. Semantic Scholar may receive up to 24 selected DOIs to look for abstracts and public PDFs. Zenodo and supported publishers or repositories may receive public record or PDF requests. These services can see your IP address.</p>
+    <p>When you click “Check online sources”, Crossref receives the displayed title, search terms and selected DOIs, including the opening DOI. Europe PMC receives the title, up to six keywords per search, selected DOIs, public article IDs and, only if you opt in, the excerpts above. DataCite receives the first keyword search and selected DOIs for fallback lookups. Semantic Scholar and, in Deep mode, OpenAlex may receive selected DOIs and relevant publication DOIs to locate public copies. NCBI receives public article IDs. Zenodo, institutional archives and supported publishers may receive public record or PDF requests. These services can see your IP address.</p>
     <p>Your files and remaining manuscript text stay on this device. Turn off online search to compare files privately.</p>
    </div>
   </div>
@@ -181,13 +187,14 @@
    <p class="small">Up to five searchable PDFs, DOCX or text files, 20 MB each.</p>
    <label class="online-option"><input type="checkbox" id="sim-repeat"> Flag repeated wording within my draft separately</label>
   </details>
-  <div class="actions"><button class="primary" id="sim-run">Check online sources</button><button type="button" class="secondary" id="sim-cancel" hidden>Stop</button><button type="reset" class="secondary">Clear screening</button></div>
+  <div class="actions"><button class="primary" id="sim-run">Check online sources</button><button type="button" class="secondary" id="sim-cancel" hidden>Stop and view results</button><button type="reset" class="secondary">Clear screening</button></div>
   <p role="status" id="sim-status"></p>
  </form>
  <div id="sim-output">
   <h2>Similarity report</h2><p class="small" id="sim-help">Start with a manuscript above. Results appear here after screening.</p>
+  <div id="sim-live" hidden><strong id="sim-stage"></strong><progress id="sim-progress" aria-label="Current screening stage"></progress><span id="sim-count"></span><br><button type="button" class="secondary" id="sim-end">Stop and view results</button></div>
   <div id="sim-summary" aria-live="polite"></div>
-  <details id="sim-method"><summary>How to interpret the results</summary><p class="small">The checker tries up to 10 article records for full text. It counts each manuscript word once across exact runs of 10 or more words, ignoring case and punctuation. The score includes quotations and excludes the separate reference list. Only identical complete extracted documents after Unicode and spacing normalisation qualify for 100% textual similarity. Missing references, failed searches, limited full text or an unresolved original can prevent a score.</p><p>Review flags cover similar 12-word windows, nearby four-word fragments and short sentences or blocks sharing at least eight informative terms with high vocabulary overlap. These signals never increase the exact score. Rephrasing, scans and inaccessible publications can be missed. Quotation and citation labels are hints. Check the context and the original publication.</p></details>
+  <details id="sim-method"><summary>How to interpret the results</summary><p class="small">The checker works through eligible records returned by the search services. Coverage depends on indexing, access rights, rate limits and browser permissions. It counts each manuscript word once across exact runs of 10 or more words, ignoring case and punctuation. The score includes quotations and excludes the separate reference list. Only identical complete extracted documents after Unicode and spacing normalisation qualify for 100% textual similarity. Missing references, failed searches, limited full text or an unresolved original can prevent a score.</p><p>Review flags cover similar 12-word windows, nearby four-word fragments and short sentences or blocks sharing at least eight informative terms with high vocabulary overlap. These signals never increase the exact score. Rephrasing, scans and inaccessible publications can be missed. Quotation and citation labels are hints. Check the context and the original publication.</p></details>
   <button class="secondary" id="sim-save" hidden>Download report (HTML)</button>
   <button class="secondary" type="button" id="sim-print" hidden>Print / Save PDF</button><div id="sim-results"></div>
  </div>
