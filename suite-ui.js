@@ -101,20 +101,25 @@ if($('discover')){
   $('results-note').textContent='Searching Crossref…';$('search').disabled=true;
   const records=[];
   try{
-   const url=new URL('https://api.crossref.org/works');url.searchParams.set('query.bibliographic',query);url.searchParams.set('rows','12');
+   const url=new URL('https://api.crossref.org/works');url.searchParams.set('query.bibliographic',query);// Request extra candidates because some records lack language metadata.
+   url.searchParams.set('rows','60');
    const r=await fetch(url,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});
    if(!r.ok)throw Error();
    const items=(await r.json()).message.items;
    if(ticket!==version)return;
    for(const item of items){
+    if(records.length===12)break;
+    if(!/^(?:en|eng)(?:[-_][a-z]{2,4})?$/i.test(String(item.language||'').trim()))continue;
     let doi;try{doi=GKResearch.normalizeDoi(item.DOI);}catch{continue;}
     if(!item.title?.[0]||records.some(x=>x.doi===doi))continue;
     const year=item.published?.['date-parts']?.[0]?.[0]||'Undated';
     const title=item.title[0],url='https://doi.org/'+doi;
-    records.push({title,year,doi,url});
+    records.push({title,year,doi,url,language:'en'});
     const li=element('li','');li.append(link(title+' ('+year+')',url));$('results').append(li);
    }
-   $('results-note').textContent=records.length+' publication records. Check the original articles before citing them.';
+   $('results-note').textContent=records.length
+    ? records.length+' English-language '+(records.length===1?'publication':'publications')+'. Check the original articles before citing them.'
+    : 'No results marked as English among the records checked. Try a broader search.';
   }catch{if(ticket===version)$('results-note').textContent='Crossref unavailable. You can still download the method and data suggestions.';}
   finally{
    if(ticket===version){
