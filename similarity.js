@@ -94,7 +94,7 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
  }
  matches.sort((a,b)=>Number(a.internal)-Number(b.internal)||Number(!!a.technical)-Number(!!b.technical)||Number(!!a.near)-Number(!!b.near)||a.position-b.position);
  const reportBody=document.createElement('main');
- reportBody.append(node('h1','GeoKloud · Research Integrity Report'),node('p','Engine 3.1 · '+new Date().toUTCString()),summary.cloneNode(true));
+ reportBody.append(node('h1','GeoKloud · Research Integrity Report'),node('p',new Date().toUTCString()),summary.cloneNode(true));
  const ranges=matches.filter(m=>!m.internal).sort((a,b)=>a.start-b.start);
  if(ranges.length){
   const viewer=node('details',''),page=node('div','');
