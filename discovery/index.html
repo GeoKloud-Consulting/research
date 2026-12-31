@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Find publications, relevant data sources and a method for your study.">
+  <meta name="description" content="Find English-language publications, compare evidence and build a literature review matrix.">
   <link rel="canonical" href="https://research.geokloudconsulting.com/discovery/">
   <link rel="icon" href="/logo.png?v=3920edbd">
   <title>Research Discovery Engine | GeoKloud Consulting</title>
@@ -12,7 +12,10 @@
 <script src="/core.js" defer></script>
 <link rel="stylesheet" href="/suite.css">
   <script src="/suite.js" defer></script>
-  <script src="/methods.js" defer></script><script src="/suite-ui.js?v=en2" defer></script>
+  <script src="/methods.js" defer></script><link rel="stylesheet" href="/discovery/discovery.css">
+  <script src="/discovery/records.js" defer></script>
+  <script src="/discovery/office.js" defer></script>
+  <script src="/discovery/discovery.js" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
 </head>
@@ -46,14 +49,36 @@
       </nav>
     </div>
   </header>
-<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="/tools/">Research tools</a></nav><h1>Research Discovery Engine</h1><p>Find publications, relevant data sources and a method for your study.</p><a class="secondary" href="/enquiry/?quote=discovery">Commission a literature review →</a></div></section><section class="section"><div class="wrap suite-grid"><div><form id="discover"><label for="topic">Topic and location</label><input id="topic" required maxlength="200" placeholder="Flood exposure in Abuja"><label for="primary-method">Methodology (optional)</label>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="/tools/">Research tools</a></nav><h1>Research Discovery Engine</h1><p>Find English-language publications, compare evidence and build a literature review matrix.</p><a class="secondary" href="/enquiry/?quote=discovery">Commission a literature review →</a> <a class="secondary" href="#matrix">Literature review matrix ↓</a></div></section><section class="section" id="discovery"><div class="wrap">
+<div class="actions workbar"><h2>Search publications</h2><a href="#matrix" id="library-link">Review matrix (0) ↓</a></div>
+<div class="suite-grid"><div><form id="discover"><label for="topic">Topic and location</label><input id="topic" required maxlength="200" placeholder="Flood exposure in Abuja"><label for="primary-method">Methodology (optional)</label>
 <input id="primary-method" name="primary" maxlength="120" list="approaches" placeholder="Choose or type your own method" autocomplete="off">
 <datalist id="approaches"></datalist>
 <details><summary>Combine methods</summary><label for="secondary-method">Additional approach</label>
 <input id="secondary-method" name="secondary" maxlength="120" list="approaches" placeholder="e.g. Qualitative interviews">
 <label for="extra-methods">More methods, one per line</label>
 <textarea rows="3" id="extra-methods" name="additional" maxlength="1000" placeholder="Field validation&#10;Participatory mapping"></textarea></details><label><input type="checkbox" id="use-methods"> Include method names in the publication search</label>
-<p class="small">English records appear first. Where language is missing, likely English titles are labelled for review. Crossref receives your topic and any method names you choose to include. Custom methods receive a general checklist. The suggested steps are starting points, independent of the papers returned.</p><button class="primary" id="search">Search publications</button></form><p id="results-note" role="status"></p><ol id="results"></ol><button class="secondary" id="save-search" hidden>Download search results</button></div><div><h2>Suggested approach</h2><p id="method-note">Choose methods or leave them blank for a broad literature search.</p><ol id="steps"></ol><div class="actions"><a href="/planner/">Plan a study →</a></div><h2>Related data</h2><div class="resource-list" id="related"></div></div></div></section></main>
+<div class="years"><label>From year<input id="from" type="number" min="1000" max="2999" placeholder="Any"></label><label>To year<input id="to" type="number" min="1000" max="2999" placeholder="Any"></label></div>
+<label><input type="checkbox" id="open-only"> Open access only</label>
+<p class="small">Crossref and Europe PMC receive your topic, filters and any methods included in the search. Records marked as English take priority. We label likely English titles when language data is missing.</p>
+<button class="primary" id="search">Search publications</button></form>
+<button class="secondary" id="save-search" hidden>Download search &amp; methods (JSON)</button></div><div class="approach"><h2>Suggested approach</h2><p id="method-note">Choose methods or leave them blank for a broad literature search.</p><details><summary>View suggested steps and checks</summary><ol id="steps"></ol></details><div class="actions"><a href="/planner/">Plan a study →</a></div><details><summary>Related data</summary><div class="resource-list" id="related"></div></details></div>
+</div><div class="actions workbar" id="result-bar" hidden><h2>Publications</h2><label>Sort loaded results<select id="sort"><option value="rank">Relevance</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="cited">Most cited</option></select></label></div>
+<p id="results-note" role="status"></p><ol id="results"></ol>
+<button class="secondary" id="more" hidden>Load more publications</button>
+</div></section>
+<section class="section" id="matrix"><div class="wrap">
+<div class="actions workbar"><h2>Literature Review Matrix</h2><a href="#discovery">Back to search ↑</a></div>
+<p id="matrix-note">Add papers from the search results. Edit each row as you read the original publication.</p>
+<p id="storage" class="small" role="status"></p>
+<div id="matrix-tools" hidden>
+<div class="actions"><label>Reference style<select id="style"><option>APA</option><option>Harvard</option><option>IEEE</option></select></label>
+<label>Download format<select id="format"><option value="xlsx">Excel matrix (.xlsx)</option><option value="docx">Word review (.docx)</option><option value="bib">BibTeX (.bib)</option><option value="ris">RIS (.ris)</option><option value="txt">References (.txt)</option></select></label>
+<button class="primary" id="export">Download</button></div>
+<p class="small">Check draft references against the original papers. Citation counts vary by database. Abstract excerpts are suggestions for review. Write your own assessment of research gaps.</p>
+<div class="matrix-scroll" tabindex="0" role="region" aria-label="Editable literature review matrix"><table><thead><tr><th>Publication</th><th>Objective</th><th>Methodology</th><th>Findings</th><th>Research gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>Preview formatted references</summary><ol id="refs"></ol></details>
+</div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a>

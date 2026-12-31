@@ -1,0 +1,45 @@
+#discovery,#matrix{scroll-margin-top:5rem;padding-block:clamp(2rem,5vw,4rem)}
+#discovery [hidden],#matrix [hidden]{display:none!important}
+#matrix,.approach{background:#f1f6fb}
+.approach{padding:clamp(16px,3vw,32px);border-radius:12px}
+#discovery .suite-grid{gap:clamp(24px,4vw,56px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.workbar{justify-content:space-between;margin-bottom:1rem}
+.workbar h2{margin:0;font-size:clamp(1.5rem,3vw,2rem)}
+.workbar a{font-weight:700;color:#105d86}
+#discovery details,#matrix details{margin-block:1rem}
+#discovery summary,#matrix summary{font-weight:650;color:#14587e;cursor:pointer}
+.years{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+#results-note{margin-top:1.2rem;font-weight:600}
+#result-bar{margin-top:2.25rem;border-top:1px solid #cbd7e4;padding-top:1.25rem}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:1rem;margin:1rem 0;padding:0}
+#results li{padding:1.25rem;border:1px solid #cbd7e4;border-radius:10px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:start}
+#results h3{font-size:1.14rem;line-height:1.38;margin:.4rem 0}
+#results li p,#matrix td p{margin:.45rem 0}
+#results .actions{margin-top:auto}
+#results details{max-width:100%}
+#results a,#matrix a{color:#12587e;text-underline-offset:3px}
+#results .meta{color:#135879;font-size:.86rem;font-weight:650}
+#matrix .actions{align-items:end;margin-block:1rem}
+#matrix select,#sort{margin-top:.25rem}
+#matrix label,#result-bar label{font-size:.92rem;font-weight:600}
+.matrix-scroll{overflow:auto;margin-top:1.5rem;background:white;border:1px solid #cad9e3;border-radius:10px}
+#matrix table{table-layout:fixed;min-width:1050px;width:100%;border-collapse:collapse}
+#matrix :is(th,td){text-align:left;padding:.8rem;vertical-align:top;overflow-wrap:anywhere}
+#matrix th{background:#0a2b49;color:white;font-size:.92rem}
+#matrix :is(th,td):first-child{width:25%}
+#matrix td{border-bottom:1px solid #cad9e3;font-size:.92rem}
+#matrix textarea{min-height:10rem;resize:vertical;background:#fbfdff}
+#matrix td button{cursor:pointer;color:#14587e;background:none;text-decoration:underline;border:0;padding:.5rem 0;font-size:.88rem}
+#matrix td .remove{color:#973124}
+#storage{font-weight:600}
+#refs li{margin:1rem 0;overflow-wrap:anywhere}
+@media(max-width:800px){
+#discovery .suite-grid,#results{grid-template-columns:minmax(0,1fr)}
+#matrix table,#matrix tbody,#matrix td,#matrix tr{display:block;min-width:0;width:100%!important}
+#matrix thead{display:none}
+#matrix tr{padding:.55rem;border-bottom:5px solid #d4e1eb}
+#matrix td{border:0}
+#matrix td[data-label]::before{content:attr(data-label);display:block;font-weight:700;margin-bottom:.3rem}
+#matrix textarea{min-height:6rem}
+#matrix .actions label{width:100%}
+}
