@@ -3,7 +3,31 @@
 const words=text=>Array.from(text.matchAll(/[\p{L}\p{N}]+/gu),m=>({key:m[0].toLowerCase(),start:m.index,end:m.index+m[0].length}));
 const stem=w=>w.length>4?w.replace(/s$/,''):w;
 const terms=s=>new Set(words(s).map(t=>stem(t.key)).filter(w=>w.length>2));
-function rank(title,abstract,queries){
+// A region and a generic method can help rank results, but do not establish a subject.
+const generic=new Set(('the and for with from through using based among over into between under across during about '+
+ 'study research review method analysis assessment evaluation case impact effect factor evidence result approach implication '+
+ 'area state city centre region district community country north south east west northern southern eastern western central urban rural '+
+ 'data spatial geospatial mapping gis nigeria nigerian africa african').split(' ').map(stem));
+function subjects(text){
+ const cleaned=text.replace(/\b(?:north|south|east|west)(?:ern)?(?:[\s-]+(?:central|east|west))?\s+[\p{L}]+/giu,' ');
+ return [...terms(cleaned)].filter(k=>!generic.has(k)&&!/\d/.test(k));
+}
+function rank(title,abstract,queries,manuscriptTitle=''){
+ const focus=[...new Set([...subjects(manuscriptTitle),...subjects(queries[0]||'')])];
+ const intent=manuscriptTitle+' '+(queries[0]||'');
+ // Distinguish food insecurity from personal safety when the query supplies that context.
+ const food=/\b(?:food|nutrition|nutritional|diet|hunger)\b/i;
+ const safety=/\b(?:banditry|conflict|violence|crime|terrorism|insurgency|kidnapping|insecurity|security|safety)\b/i;
+ const foodPhrase=/\bfood[\s-]+(?:in)?security\b/gi;
+ const safetyOnly=safety.test(intent)&&!food.test(intent);
+ const topicTitle=safetyOnly?title.replace(foodPhrase,' '):title;
+ if(safetyOnly&&/\bfood[\s-]+(?:in)?security\b/i.test(title)&&!safety.test(topicTitle))return 0;
+ const titleTopics=terms(topicTitle);
+ const inTitle=focus.filter(k=>titleTopics.has(k)).length;
+ if(focus.length&&!inTitle){
+  const inAbstract=terms(safetyOnly?abstract.slice(0,1500).replace(foodPhrase,' '):abstract.slice(0,1500));
+  if(focus.filter(k=>inAbstract.has(k)).length<2)return 0;
+ }
  const head=terms(title),text=title+' '+abstract.slice(0,3000),all=terms(text);
  const sequence=words(text).map(t=>stem(t.key));
  const pairs=new Set(sequence.slice(1).map((word,i)=>sequence[i]+' '+word));
@@ -13,10 +37,11 @@ function rank(title,abstract,queries){
   const h=keys.filter(k=>head.has(k)).length,n=keys.filter(k=>all.has(k)).length;
   const phrases=keys.slice(1).filter((word,i)=>pairs.has(keys[i]+' '+word)).length;
   if(!keys.length||n<Math.min(2,keys.length))continue;
+  if(!subjects(q).some(k=>all.has(k)))continue;
   if(keys.length>=5&&n<4&&!phrases)continue;
   if(h>=Math.min(2,keys.length)||h&&n>=3||n>=4)best=Math.max(best,3*h+n+2*n/keys.length+phrases*2);
  }
- return best;
+ return best?best+inTitle*3:0;
 }
 // Full-text identity is stricter than token overlap. Preserve order, case and punctuation.
 const canonical=s=>String(s||'').normalize('NFC').replace(/\s+/gu,' ').trim();

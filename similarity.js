@@ -28,11 +28,12 @@ function display({sources,count,total,matches,details},notes,online,onlineCount,
  const large=details.filter(d=>d.substantial).sort((a,b)=>b.forward-a.forward);
  const bodies=details.filter(d=>d.kind==='article'||d.kind==='document').length;
  const missingOriginal=identified.some(item=>!details.some(d=>d.name===item.name&&d.kind==='document'));
- const limited=bodies<3||missingOriginal||count===total||online&&!onlineCount;
+ const limited=count===0||bodies<3||missingOriginal||count===total||online&&!onlineCount;
  const score=same?'100% textual similarity · identical extracted documents':
+  !count&&sources.length?(near?'Close wording found · review needed':'No matching passages found in the sources checked'):
   limited?'Overall percentage withheld':percent(count,total)+' observed exact overlap in checked sources';
  const metric=node('strong',score);metric.className='sim-metric';
- summary.append(metric);
+ summary.append(metric,node('br',''));
  function warning(title,description){
   const alert=node('div','');alert.className='sim-alert';alert.append(node('strong',title),node('p',description));summary.append(alert);
  }
@@ -47,14 +48,14 @@ function display({sources,count,total,matches,details},notes,online,onlineCount,
   warning('Substantial overlap with a single source',d.name+' · '+d.forward+' manuscript words match. '+d.back+' of '+d.size+' source words appear in the manuscript. Review quotations and attribution.');
  }
  if(!same&&limited){
-  const reason=missingOriginal?'The possible original was not available as a complete document.':count===total?'Matching passages cover the body, but complete document identity is unverified.':'Fewer than three article bodies or source documents were compared, or online retrieval failed.';
+  const reason=missingOriginal?'The possible original was not available as a complete document.':!count&&sources.length?'Overall percentage withheld. A search without exact matches cannot establish originality.':count===total?'Matching passages cover the body, but complete document identity is unverified.':'Fewer than three article bodies or source documents were compared, or online retrieval failed.';
   summary.append(node('p',reason+' For a direct check, add the complete original under Additional comparisons and run again.'));
  }
  summary.append(node('strong',coverage),node('p','Article bodies or documents · '+bodies+' | Abstracts · '+(sources.length-bodies)));
  if(sources.length){
   summary.append(node('p',count+' of '+total+' manuscript words matched exactly. Sources compared · '+sources.length+'.'),
    node('p','Exact passages · '+exact+' | Close matches for review · '+near));
-  if(!count)summary.append(node('p','No exact passage of 10 words was found in the material checked.'));
+
  }
  summary.append(node('p','Similarity describes shared text. It does not establish plagiarism or confirm originality.'));
  if($('sim-repeat').checked)summary.append(node('p','Internal repetitions · '+repeats+' (excluded from score)'));
@@ -68,9 +69,10 @@ function display({sources,count,total,matches,details},notes,online,onlineCount,
   const d=node('details','');d.append(node('summary','Individual source comparisons ('+sources.length+')'));
   for(const item of details.sort((a,b)=>b.forward-a.forward)){
    const {name,forward,back,size}=item;
-   const url=urlFor(name),p=node('p',name);
-   p.append(node("strong","Manuscript · "+forward+" / "+total+" words"),node("span", (item.kind==="abstract"?"Abstract":item.kind==="article"?"Article body":"Source body")+" · "+back+" / "+size+" words reproduced ("+percent(back,size)+" of this source) "));
-   if(url)p.append(' ',link(url));
+   const url=urlFor(name),p=node('article','');
+   p.append(node('p',url?name.slice(0,-url.length).replace(/ · $/,''):name));
+   p.append(node("p","Manuscript · "+forward+" / "+total+" words"),node("p", (item.kind==="abstract"?"Abstract":item.kind==="article"?"Article body":"Source body")+" · "+back+" / "+size+" words matched"+(back?" ("+percent(back,size)+" of this source)":"")));
+   if(url){const a=link(url);a.textContent=url;p.append(a)}
    d.append(p);
   }
   summary.append(d);
@@ -280,7 +282,7 @@ $('sim-form').onsubmit=async event=>{
     const byDoi=headerDoi&&row.key===headerDoi&&GKIntegrity.doiOf(GKMatcher.header(doc.body))===row.key;
     const byTitle=GKMatcher.titleMatch(doc.body,row.title);
     const identity=byDoi&&byTitle?'Title and header DOI match':byDoi?'Header DOI match':byTitle?'Title match':'';
-    return {...row,identity,score:GKMatcher.rank(row.title,row.text,queries)};
+    return {...row,identity,score:GKMatcher.rank(row.title,row.text,queries,titleQuery)};
    })
     .filter(row=>row.identity||row.ref||row.score>0)
     .sort((a,b)=>b.identity.length-a.identity.length||Number(b.ref)-Number(a.ref)||b.score-a.score||a.key.localeCompare(b.key));

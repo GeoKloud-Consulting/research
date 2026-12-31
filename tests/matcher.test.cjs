@@ -66,3 +66,16 @@ test('publication clues come from the header, not the bibliography',()=>{
  assert(titleMatch(body,title));
  assert(!titleMatch('An unrelated paper\nIntroduction\ncontent\nReferences\n'+title,title));
 });
+
+test('safety searches require subject evidence beyond place and ambiguous insecurity terms',()=>{
+ const q=['insecurity northern nigeria spatial urban geospatial','patients food insecurity urban'];
+ for(const title of [
+ 'Geospatial Settlement Data and Immunization Reach in Polio SIAs: Evidence from Axis of Intractable Transmission States in Northern Nigeria',
+ 'Food insecurity, ultra-processed food consumption, diet quality, and quality of life among young adults',
+ 'Gendered Pathways to Missed and Zero-Dose Polio Vaccination in Children in Nigeria',
+ 'Food Insecurity and Mortality From Digestive Tract Diseases in the United States',
+ 'Food Insecurity Among Patients with Chronic Pain in an Urban Slum of Delhi'
+ ])assert.equal(rank(title,'A spatial study of urban communities in Northern Nigeria',q),0);
+ assert(rank('Insecurity, Livelihoods, and Welfare in Northern Nigeria','',q)>0);
+ assert(rank('Food Insecurity and Mortality From Digestive Tract Diseases','',['food insecurity mortality'])>0);
+});

@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="/suite.css">
   <link rel="stylesheet" href="/integrity.css">
   <script src="/integrity.js?v=2" defer></script>
-  <script src="/manuscript.js?v=4" defer></script>
-  <script src="/integrity-ui.js?v=4" defer></script>
+  <script src="/manuscript.js?v=5" defer></script>
+  <script src="/integrity-ui.js?v=5" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/matcher.js?v=4"></script><script defer src="/similarity.js?v=4"></script>
+<script defer src="/matcher.js?v=5"></script><script defer src="/similarity.js?v=5"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -171,7 +171,7 @@
  <div id="sim-output">
   <h2>Similarity report</h2>
   <div id="sim-summary" aria-live="polite"></div>
-  <p class="small">We prioritise references with DOIs and rank other records by shared topic terms. We attempt up to 10 full texts. Coverage is limited. Overall percentages are withheld with fewer than three article bodies or documents, failed online coverage, or an unverified possible original. Only equal complete extracted text, including references, after spacing and Unicode normalisation qualifies for 100% textual similarity. Source coverage counts the positions matched within that source. Review flags start at 100 matching words or at 40 words covering half a source or a quarter of your draft. Exact overlap counts each word once in runs of 10 or more, ignoring case and punctuation. Close matches use shared words and word pairs in 12-word passages and are excluded from the score. Quotations can match. Rewording and unsearched works can be missed.</p>
+  <p class="small">We prioritise references with DOIs and rank other records by shared topic terms. We attempt up to 10 full texts. Coverage is limited. Overall percentages are withheld when no exact wording matches, with fewer than three article bodies or documents, failed online coverage, or an unverified possible original. Only equal complete extracted text, including references, after spacing and Unicode normalisation qualifies for 100% textual similarity. Source coverage counts the positions matched within that source. Review flags start at 100 matching words or at 40 words covering half a source or a quarter of your draft. Exact overlap counts each word once in runs of 10 or more, ignoring case and punctuation. Close matches use shared words and word pairs in 12-word passages and are excluded from the score. Quotations can match. Rewording and unsearched works can be missed.</p>
   <button class="secondary" id="sim-save" hidden>Download report (HTML)</button>
   <div id="sim-results"></div>
  </div>
