@@ -28,6 +28,7 @@ function rank(title,abstract,queries,manuscriptTitle=''){
   const inAbstract=terms(safetyOnly?abstract.slice(0,1500).replace(foodPhrase,' '):abstract.slice(0,1500));
   if(focus.filter(k=>inAbstract.has(k)).length<2)return 0;
  }
+ if(focus.length>=3&&inTitle<2&&focus.filter(k=>terms(topicTitle+' '+abstract.slice(0,1500)).has(k)).length<2)return 0;
  const head=terms(title),text=title+' '+abstract.slice(0,3000),all=terms(text);
  const sequence=words(text).map(t=>stem(t.key));
  const pairs=new Set(sequence.slice(1).map((word,i)=>sequence[i]+' '+word));
@@ -68,18 +69,54 @@ function percent(n,d){
  if(n*100/d>=99.95)return '>99.9%';
  return n&&n*100/d<0.05?'<0.1%':(n*100/d).toFixed(1)+'%';
 }
+// Offer short excerpts from different thirds of the manuscript. Sharing is opt-in.
+function phrases(text){
+ const sentences=text.split(/\n+|(?<=[.!?])\s+/).filter(s=>s.length>=60&&!/@|https?:|www\.|\d{5}|doi\b/i.test(s));
+ const result=new Set();
+ for(let part=0;part<3;part++){
+  let best='',value=0;
+  for(const s of sentences.slice(Math.floor(part*sentences.length/3),Math.floor((part+1)*sentences.length/3))){
+   const a=words(s.slice(0,1200)).map(t=>t.key);
+   for(let i=0;i+9<=a.length;i+=4){
+    const q=a.slice(i,i+9).join(' ');
+    const weight=subjects(q).filter(k=>k.length>=5).length;
+    if(weight>value&&weight>=3&&q.length<=150&&!result.has(q)){value=weight;best=q}
+   }
+  }
+  if(best)result.add(best);
+ }
+ return [...result];
+}
 function engine(body,repeat=false,completeText=null){
  const details=[],original=canonical(completeText);
  const tokens=words(body),keys=tokens.map(t=>t.key),covered=new Uint8Array(keys.length);
  if(keys.length<10)throw Error('Add at least 10 words to the manuscript above.');
+ // Index informative terms by paragraph and sentence for a second, order-independent pass.
+ function blocks(text,t){
+  const out=[];let start=0;
+  for(let j=0;j<t.length;j++){
+   if(j+1<t.length&&j-start<49&&!/[.!?\n]/.test(text.slice(t[j].end,t[j+1].start)))continue;
+   const terms=new Set(t.slice(start,j+1).map(x=>stem(x.key)).filter(w=>w.length>=4&&!generic.has(w)));
+   if(terms.size>=8)out.push({start,end:j+1,terms});
+   start=j+1;
+  }
+  return out;
+ }
+ const index=new Map();
+ for(const b of blocks(body,tokens))for(const w of b.terms){
+  if(!index.has(w))index.set(w,[]);
+  if(index.get(w).length<13)index.get(w).push(b);
+ }
  const anchors=new Map(),matches=[],sources=[],repeats=new Set();
  const gram=(a,i,n)=>a.slice(i,i+n).join(' ');
  const excerpt=(text,t,i,n)=>text.slice(t[i].start,t[i+n-1].end);
- function record(source,i,n,near=''){
+ function record(source,i,n,near='',type='',sourceWord=null,sourceText=''){
   const start=tokens[i].start,end=tokens[i+n-1].end;
   const context=body.slice(Math.max(0,start-90),end+90);
   const cited=/\[(?:R?\d[\d,\s–—-]*)\]|\([^()\n]{0,65}\b(?:19|20)\d{2}[a-z]?\b[^()\n]{0,20}\)/i.test(context);
-  matches.push({source:source||'Internal repetition',internal:!source,near,position:i+1,text:body.slice(start,end),
+  const quoted=/["“«][^"“”»]{0,120}$/.test(body.slice(Math.max(0,start-121),start))&&/^[^"“”»]{0,120}["”»]/.test(body.slice(end,end+121));
+  const technical=!!near&&n<=16&&((body.slice(start,end).match(/\b(?:PM|NO|SO|CO|O)[\d₀-₉]+/gi)||[]).length>=2||(/[,/].*[,/]/.test(body.slice(start,end))&&/\b[A-Z]{2,}\b/.test(body.slice(start,end))));
+  matches.push({start,end,quoted,technical,type,sourceWord,sourceText,source:source||'Internal repetition',internal:!source,near,position:i+1,text:body.slice(start,end),
    note:!source?'Review repeated wording.':cited?'Nearby citation pattern. Verify attribution.':'No nearby citation pattern detected. Check attribution.'});
  }
  // All exact hits are counted, even when common short anchors are skipped for fuzzy matching.
@@ -90,36 +127,48 @@ function engine(body,repeat=false,completeText=null){
   const list=exact.get(key);
   if(repeat&&list.length&&i>=list[0]+10)repeats.add(i);
   list.push(i);
+ }
+ for(let i=0;i+3<=keys.length;i++){
   const a=gram(keys,i,3);
   if(!anchors.has(a))anchors.set(a,[]);
   if(anchors.get(a).length<=12)anchors.get(a).push(i);
  }
- function merge(hits,source,local){
+ function merge(hits,source,local,positions,other){
+  function emit(){
+   if(first<0)return;
+   const j=positions?.get(first);
+   record(source?.name,first,last-first,'','exact',j==null?null:j+1,
+    j==null?'':excerpt(source.text,other,j,last-first));
+  }
   let first=-1,last=-1;
   for(const i of [...hits].sort((a,b)=>a-b)){
-   if(i>=last){
-    if(first>=0)record(source,first,last-first);
+   if(positions&&first>=0&&i<last&&positions.get(i)-positions.get(first)!==i-first){
+    const next=positions.get(first)+i-first;
+    if(next+10<=other.length&&other[next+9].key===keys[i+9]&&i===last-9)positions.set(i,next);
+   }
+   if(i>=last||positions&&first>=0&&positions.get(i)-positions.get(first)!==i-first){
+    emit();
     first=i;
    }
    last=i+10;
    if(source){local.fill(1,i,last);covered.fill(1,i,last)}
   }
-  if(first>=0)record(source,first,last-first);
+  emit();
  }
  if(repeat)merge(repeats,null);
  function compare(source){
   const other=words(source.text),a=other.map(t=>t.key);
   if(a.length<10)return false;
-  const hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length),reverse=new Uint8Array(a.length);
+  const positions=new Map(),hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length),reverse=new Uint8Array(a.length);
   for(let j=0;j+10<=a.length;j++){
    const key=gram(a,j,10);
    if(exact.has(key))reverse.fill(1,j,j+10);
    if(exact.has(key)&&!seen.has(key)){
     seen.add(key);
-    for(const i of exact.get(key))hits.add(i);
+    for(const i of exact.get(key)){hits.add(i);positions.set(i,j)}
    }
   }
-  merge(hits,source.name,local);
+  merge(hits,source,local,positions,other);
   const sum=arr=>arr.reduce((n,v)=>n+v,0);
   const forward=sum(local),back=sum(reverse);
   const identical=!!original&&source.kind==='document'&&original===canonical(source.completeText);
@@ -139,16 +188,49 @@ function engine(body,repeat=false,completeText=null){
      if(common.size<9||window.filter(w=>common.has(w)).length<10)continue;
      const pairs=new Set(candidate.slice(1).map((w,n)=>candidate[n]+' '+w));
      if(window.slice(1).filter((w,n)=>pairs.has(window[n]+' '+w)).length<6)continue;
-     record(source.name,i,12,excerpt(source.text,other,k,12));
+     record(source.name,i,12,excerpt(source.text,other,k,12),'close',k+1);
      local.fill(1,i,i+12);break;
     }
+   }
+  }
+  // Join disjoint four-word runs across small insertions, deletions or reordered clauses.
+  // Bounded anchors keep common phrases from dominating. Never touch exact coverage.
+  let previous=[];
+  for(let j=0;j+4<=a.length;j++){
+   const points=anchors.get(gram(a,j,3));
+   if(!points||points.length>12)continue;
+   previous=previous.filter(p=>j-p.j<=18);
+   for(const i of points){
+    if(local[i]||keys[i+3]!==a[j+3])continue;
+    for(const p of previous){
+     if(j-p.j<4||Math.abs(i-p.i)<4||Math.abs(i-p.i)>18)continue;
+     const left=Math.min(i,p.i),right=Math.max(i,p.i)+4;
+     if(local.subarray(left,right).some(Boolean))continue;
+     const shared=new Set([...keys.slice(i,i+4),...keys.slice(p.i,p.i+4)].filter(w=>w.length>3&&!generic.has(w)));
+     if(shared.size<4)continue;
+     record(source.name,left,right-left,excerpt(source.text,other,p.j,j-p.j+4),i<p.i?'reordered':'fragment',p.j+1);
+     local.fill(1,left,right);break;
+    }
+    previous.push({i,j});
+   }
+  }
+  for(const b of blocks(source.text,other)){
+   const votes=new Map();
+   for(const w of b.terms){
+    const postings=index.get(w);
+    if(postings&&postings.length<=12)for(const d of postings)votes.set(d,(votes.get(d)||0)+1);
+   }
+   for(const [d,n] of votes){
+    if(n<8||2*n/(d.terms.size+b.terms.size)<0.78||local.subarray(d.start,d.end).some(Boolean))continue;
+    record(source.name,d.start,d.end-d.start,excerpt(source.text,other,b.start,b.end-b.start),'lexical',b.start+1);
+    local.fill(1,d.start,d.end);
    }
   }
   sources.push(source.name);
   return true;
  }
- return {compare,finish:()=>({count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches,details})};
+ return {compare,finish:()=>({body,count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches,details})};
 }
-const api={engine,rank,percent,header,titleCandidate,titleMatch};
+const api={phrases,engine,rank,percent,header,titleCandidate,titleMatch};
 if(typeof module==='object')module.exports=api;else root.GKMatcher=api;
 })(globalThis);
