@@ -12,12 +12,21 @@
 <script src="/core.js" defer></script>
 <link rel="stylesheet" href="/suite.css">
   <link rel="stylesheet" href="/integrity.css">
-  <script src="/integrity.js" defer></script>
+  <script src="/integrity.js?v=2" defer></script>
   <script src="/manuscript.js" defer></script>
   <script src="/integrity-ui.js" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-</head>
+<script defer src="/similarity.js"></script>
+<style>
+#similarity{scroll-margin-top:7rem}
+#similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
+#similarity article{border-bottom:1px solid #ccd9e4;padding:1rem 0;overflow-wrap:anywhere}
+#similarity mark{background:#ffecad;color:#132843}
+#similarity input[type=checkbox]{width:auto}
+#similarity p,#similarity details{margin-block:.75rem}
+#sim-output{min-width:0;overflow-wrap:anywhere}
+</style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -52,7 +61,7 @@
  <section class="page-intro"><div class="wrap">
   <nav class="breadcrumbs"><a href="/tools/">Research tools</a></nav>
   <h1>Research Integrity Centre</h1>
-  <p>Match citations to references, check publication records and prepare a revised bibliography.</p>
+  <p>Check citations, verify references and <a style="color:inherit;text-decoration:underline" href="#similarity">screen for plagiarism</a> using matched passages.</p>
  </div></section>
  <section class="section integrity"><div class="wrap suite-grid">
   <form id="review-form">
@@ -86,6 +95,7 @@
     <button type="button" class="secondary" id="stop" hidden>Stop checks</button>
     <button type="reset" class="secondary">Clear</button>
    </div>
+   <a href="#similarity">Check text similarity ↓</a>
    <p id="progress" role="status"></p>
   </form>
   <div class="review-side">
@@ -111,7 +121,28 @@
    </div>
   </div>
  </div></section>
-</main>
+<section id="similarity" class="section integrity"><div class="wrap suite-grid">
+ <form id="sim-form">
+  <h2>Plagiarism screening</h2>
+  <p>Use the <a href="#text-panel">manuscript above</a>. Compare it with source documents, published abstracts or both. We also flag repeated passages within your draft.</p>
+  <label for="sim-files">Source documents · optional</label>
+  <input id="sim-files" type="file" multiple accept=".docx,.pdf,.txt">
+  <p class="small">Up to five searchable PDFs, DOCX or text files, 20 MB each. Files stay in this browser.</p>
+  <label for="sim-topic">Find published abstracts by topic</label>
+  <input id="sim-topic" maxlength="180" placeholder="Optional, e.g. urban flooding in Abuja">
+  <label class="online-option"><input type="checkbox" id="sim-dois"> Look up abstracts for the first 10 distinct reference DOIs</label>
+  <p class="small">Online checks send only the topic you enter here and any requested DOIs to Crossref. We check available abstracts from up to 60 topic results and the requested references.</p>
+  <div class="actions"><button class="primary" id="sim-run">Check similarity</button><button type="reset" class="secondary">Clear screening</button></div>
+  <p role="status" id="sim-status"></p>
+ </form>
+ <div id="sim-output">
+  <h2>Similarity report</h2>
+  <p class="small">We match sequences of at least 10 consecutive words, ignoring case and punctuation. Matches can include quotations and standard phrases. This check can miss paraphrases and sources outside the comparison. It cannot establish plagiarism.</p>
+  <div id="sim-summary" aria-live="polite"></div>
+  <button class="secondary" id="sim-save" hidden>Download similarity report</button>
+  <div id="sim-results"></div>
+ </div>
+</div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a>

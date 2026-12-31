@@ -150,6 +150,6 @@ function report(result){
  result.autoNumber?'Numbering inferred from entry order. Check against original document.':'',limitations,...entries.flatMap(r=>['','Entry '+r.line+' · '+r.raw,r.flags.join(' | ')||'No local issue detected',r.lookup||(r.doi?'DOI not checked':'No DOI detected'),r.suggestion?'Suggested reference: '+r.suggestion:'',r.accepted?'Suggestion selected for export':''])].join('\n');
 }
 function bibliography(result){return result.entries.map(r=>r.accepted&&r.suggestion?r.suggestion:r.raw).join('\n');}
-const api={split,audit,assess,verify,report,bibliography,label,limitations};
+const api={doiOf,split,audit,assess,verify,report,bibliography,label,limitations};
 if(typeof module==='object')module.exports=api;else root.GKIntegrity=api;
 })(globalThis);

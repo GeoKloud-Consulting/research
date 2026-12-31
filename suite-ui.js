@@ -101,25 +101,46 @@ if($('discover')){
   $('results-note').textContent='Searching Crossref…';$('search').disabled=true;
   const records=[];
   try{
-   const url=new URL('https://api.crossref.org/works');url.searchParams.set('query.bibliographic',query);// Request extra candidates because some records lack language metadata.
-   url.searchParams.set('rows','60');
-   const r=await fetch(url,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});
-   if(!r.ok)throw Error();
-   const items=(await r.json()).message.items;
+   const candidates=new Map();
+   async function search(field,term){
+    const url=new URL('https://api.crossref.org/works');
+    url.searchParams.set(field,term);
+    url.searchParams.set('rows','60');
+    const r=await fetch(url,{signal:AbortSignal.timeout(15000),credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw Error();
+    for(const item of (await r.json()).message.items){
+     const title=item.title?.[0]?.trim(),lang=String(item.language||'').trim().toLowerCase();
+     if(!title)continue;
+     const confirmed=/^(?:en|eng)(?:[-_][a-z]{2,4})?$/.test(lang);
+     if(!confirmed){
+      if(lang&&lang!=='und')continue;
+      const terms=new Set(title.toLowerCase().match(/[a-z]+/g));
+      const clues='the of and for from with using on by through between within based under into during across among towards effects impact assessment analysis study mapping review evidence changes development applications approach detection risk estimating evaluation spatial research monitoring management'.split(' ');
+      if(clues.filter(word=>terms.has(word)).length<2)continue;
+     }
+     let doi;try{doi=GKResearch.normalizeDoi(item.DOI);}catch{continue;}
+     if(candidates.has(doi)&&!confirmed)continue;
+     candidates.set(doi,{title,year:item.published?.['date-parts']?.[0]?.[0]||'Undated',doi,url:'https://doi.org/'+doi,language:confirmed?'en':null,languageBasis:confirmed?'Crossref':'Likely English title only'});
+    }
+   }
+   await search('query.bibliographic',query);
    if(ticket!==version)return;
-   for(const item of items){
-    if(records.length===12)break;
-    if(!/^(?:en|eng)(?:[-_][a-z]{2,4})?$/i.test(String(item.language||'').trim()))continue;
-    let doi;try{doi=GKResearch.normalizeDoi(item.DOI);}catch{continue;}
-    if(!item.title?.[0]||records.some(x=>x.doi===doi))continue;
-    const year=item.published?.['date-parts']?.[0]?.[0]||'Undated';
-    const title=item.title[0],url='https://doi.org/'+doi;
-    records.push({title,year,doi,url,language:'en'});
-    const li=element('li','');li.append(link(title+' ('+year+')',url));$('results').append(li);
+   const retry=!candidates.size;
+   if(retry){
+    $('results-note').textContent='Checking titles using your topic alone…';
+    await search('query.title',topic);
+    if(ticket!==version)return;
+   }
+   records.push(...[...candidates.values()].sort((a,b)=>Number(!!b.language)-Number(!!a.language)).slice(0,12));
+   for(const record of records){
+    const li=element('li','');
+    li.append(link(record.title+' ('+record.year+')',record.url));
+    if(!record.language)li.append(element('small',' · Likely English title. Article language unverified.'));
+    $('results').append(li);
    }
    $('results-note').textContent=records.length
-    ? records.length+' English-language '+(records.length===1?'publication':'publications')+'. Check the original articles before citing them.'
-    : 'No results marked as English among the records checked. Try a broader search.';
+    ? records.length+' publication'+(records.length===1?'':'s')+(retry?' from a topic-only title search':'')+'. Check original articles before citing.'
+    : 'No English matches found in either search. Try a shorter topic with two or three keywords.';
   }catch{if(ticket===version)$('results-note').textContent='Crossref unavailable. You can still download the method and data suggestions.';}
   finally{
    if(ticket===version){
