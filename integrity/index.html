@@ -14,10 +14,10 @@
   <link rel="stylesheet" href="/integrity.css">
   <script src="/integrity.js?v=2" defer></script>
   <script src="/manuscript.js" defer></script>
-  <script src="/integrity-ui.js" defer></script>
+  <script src="/integrity-ui.js?v=online1" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/similarity.js"></script>
+<script defer src="/similarity.js?v=online1"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -26,6 +26,11 @@
 #similarity input[type=checkbox]{width:auto}
 #similarity p,#similarity details{margin-block:.75rem}
 #sim-output{min-width:0;overflow-wrap:anywhere}
+#sim-ids{overflow-wrap:anywhere}
+#sim-network[hidden],#sim-form [hidden]{display:none}
+#sim-network .import-panel{margin:1rem 0}
+#sim-summary strong{display:block;margin:.75rem 0}
+#sim-output{scroll-margin-top:6rem}
 </style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -70,7 +75,7 @@
     <label for="manuscript">Word document or PDF</label>
     <p class="small">DOCX or searchable PDF · 20 MB maximum · no scanned pages</p>
     <input type="file" id="manuscript" accept=".docx,.pdf">
-    <p class="small" id="import-note" role="status">Your document stays in this browser. File readers load from jsDelivr.</p>
+    <p class="small" id="import-note" role="status">Your file stays in this browser. File readers load from jsDelivr. Review sharing options before starting online checks.</p>
    </div>
    <label for="style-choice">Citation style</label>
    <select id="style-choice">
@@ -89,13 +94,13 @@
     <textarea id="refs" rows="5" maxlength="300000" placeholder="Include the DOI where available."></textarea>
    </details>
    <label class="online-option" for="online"><input type="checkbox" id="online"> Check DOIs and linked retraction notices online</label>
-   <p class="small">Optional. Sends extracted DOIs to <a href="https://www.crossref.org/">Crossref</a> and, if needed, <a href="https://datacite.org/">DataCite</a>. Other manuscript text stays local.</p>
+   <p class="small">Optional. Sends extracted DOIs to <a href="https://www.crossref.org/">Crossref</a> and, if needed, <a href="https://datacite.org/">DataCite</a>. Similarity screening has separate sharing controls.</p>
    <div class="actions">
     <button class="primary" id="review">Review manuscript</button>
     <button type="button" class="secondary" id="stop" hidden>Stop checks</button>
     <button type="reset" class="secondary">Clear</button>
    </div>
-   <a href="#similarity">Check text similarity ↓</a>
+   <a href="#similarity">Compare with online sources ↓</a>
    <p id="progress" role="status"></p>
   </form>
   <div class="review-side">
@@ -124,21 +129,32 @@
 <section id="similarity" class="section integrity"><div class="wrap suite-grid">
  <form id="sim-form">
   <h2>Plagiarism screening</h2>
-  <p>Use the <a href="#text-panel">manuscript above</a>. Compare it with source documents, published abstracts or both. We also flag repeated passages within your draft.</p>
-  <label for="sim-files">Source documents · optional</label>
-  <input id="sim-files" type="file" multiple accept=".docx,.pdf,.txt">
-  <p class="small">Up to five searchable PDFs, DOCX or text files, 20 MB each. Files stay in this browser.</p>
-  <label for="sim-topic">Find published abstracts by topic</label>
-  <input id="sim-topic" maxlength="180" placeholder="Optional, e.g. urban flooding in Abuja">
-  <label class="online-option"><input type="checkbox" id="sim-dois"> Look up abstracts for the first 10 distinct reference DOIs</label>
-  <p class="small">Online checks send only the topic you enter here and any requested DOIs to Crossref. We check available abstracts from up to 60 topic results and the requested references.</p>
-  <div class="actions"><button class="primary" id="sim-run">Check similarity</button><button type="reset" class="secondary">Clear screening</button></div>
+  <p>Upload or paste your <a href="#text-panel">manuscript above</a>, review the suggested terms, then start the comparison.</p>
+  <label class="online-option"><input type="checkbox" id="sim-online" checked> Search online publications</label>
+  <div id="sim-network">
+   <label for="sim-topic">Search terms you’ll share</label>
+   <input id="sim-topic" maxlength="180" autocomplete="off" placeholder="Add your manuscript or enter a topic">
+   <p class="small">We suggest keywords on this device. Edit or remove sensitive terms before searching.</p>
+   <label class="online-option"><input type="checkbox" id="sim-dois" checked> Include up to 10 reference DOIs</label>
+   <div class="small" id="sim-ids"></div>
+   <div class="import-panel small" id="sim-privacy"><strong>What leaves your browser?</strong>
+    <p>When you click “Check online sources”, Crossref receives the terms above and any selected DOIs. Europe PMC receives up to three of those terms and public article IDs for full texts. Both services can see your IP address.</p>
+    <p>Your files and remaining manuscript text stay on this device. Turn off online search to compare files privately.</p>
+   </div>
+  </div>
+  <details id="sim-more"><summary>Additional comparisons</summary>
+   <label for="sim-files">Source documents</label>
+   <input id="sim-files" type="file" multiple accept=".docx,.pdf,.txt">
+   <p class="small">Up to five searchable PDFs, DOCX or text files, 20 MB each.</p>
+   <label class="online-option"><input type="checkbox" id="sim-repeat"> Flag repeated wording within my draft separately</label>
+  </details>
+  <div class="actions"><button class="primary" id="sim-run">Check online sources</button><button type="button" class="secondary" id="sim-cancel" hidden>Stop</button><button type="reset" class="secondary">Clear screening</button></div>
   <p role="status" id="sim-status"></p>
  </form>
  <div id="sim-output">
   <h2>Similarity report</h2>
-  <p class="small">We match sequences of at least 10 consecutive words, ignoring case and punctuation. Matches can include quotations and standard phrases. This check can miss paraphrases and sources outside the comparison. It cannot establish plagiarism.</p>
   <div id="sim-summary" aria-live="polite"></div>
+  <p class="small">Online screening compares available abstracts from up to 60 Crossref search results and selected DOIs, plus up to three open-access article bodies from Europe PMC. We count each manuscript word once in exact matches of 10 or more words, ignoring case and punctuation. Quotes and standard phrases can match. Paraphrases and unsearched publications can be missed. A match alone cannot establish plagiarism.</p>
   <button class="secondary" id="sim-save" hidden>Download similarity report</button>
   <div id="sim-results"></div>
  </div>
