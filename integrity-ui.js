@@ -68,7 +68,7 @@ $('manuscript').onchange=async e=>{
   const doc=await GKManuscript.extract(file,msg=>{if(version===current)note.textContent=msg;});
   if(version!==current)return;
   note.textContent=populate(doc.text)+' '+doc.note;
-  $('review-form').dispatchEvent(new Event('documentloaded'));
+  $('review-form').dispatchEvent(new CustomEvent('documentloaded',{detail:doc}));
  }catch(err){
   if(version!==current)return;
   note.classList.add('error');note.textContent='Import failed. '+err.message+' You can paste the text below.';

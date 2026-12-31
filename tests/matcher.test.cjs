@@ -33,3 +33,36 @@ test('city names alone do not determine relevance',()=>{
   assert.equal(rank(title,'',queries),0);
  }
 });
+
+test('reverse coverage counts each source position once, even with repeated manuscript passages',()=>{
+ const s=engine(text+' '+text);
+ s.compare({text,name:'short abstract',kind:'abstract'});
+ const [d]=s.finish().details;
+ assert.equal(d.forward,24);assert.equal(d.back,12);assert.equal(d.size,12);assert(!d.identical);
+});
+test('only complete text equality qualifies, including references, case and punctuation',()=>{
+ const full=text+'\nReferences\n1. Report.';
+ const s=engine(text,false,full);
+ for(const completeText of [full.replaceAll(' ','  '),full+' Extra',full.toLowerCase(),full.slice(0,-1),null]){
+  s.compare({name:'comparison',kind:'document',text,completeText});
+ }
+ s.compare({name:'abstract',kind:'abstract',text,completeText:full});
+ assert.deepEqual(s.finish().details.map(d=>d.identical),[true,false,false,false,false,false]);
+});
+test('single-source warning independent of overall coverage',()=>{
+ const passage=Array.from({length:160},(_,i)=>'w'+i).join(' ');
+ const s=engine(passage+' '+'different '.repeat(5800));
+ s.compare({name:'reference',kind:'abstract',text:passage+' '+'extra '.repeat(76)});
+ const [d]=s.finish().details;
+ assert(d.substantial);assert.equal(d.back,160);assert.equal(d.size,236);
+ assert.equal(require('../matcher.js').percent(d.back,d.size),'67.8%');
+ assert.equal(require('../matcher.js').percent(9999,10000),'>99.9%');
+});
+test('publication clues come from the header, not the bibliography',()=>{
+ const {titleMatch,titleCandidate}=require('../matcher.js');
+ const title='Causes and Effects of Flooding in Nigeria: A Review';
+ const body='International Journal of Social Science\nDOI: 10.47191/ijsshr/v5-i10-16\n'+title+'\nABSTRACT: Text';
+ assert.equal(titleCandidate(body),title);
+ assert(titleMatch(body,title));
+ assert(!titleMatch('An unrelated paper\nIntroduction\ncontent\nReferences\n'+title,title));
+});

@@ -50,7 +50,7 @@ async function extract(file,progress){
    text+=content+'\n';page.cleanup();
    if(text.length>900000)throw Error('Please review a shorter document.');
   }
-  return {text,note:(empty?empty+' page(s) had no readable text. ':'')+'Check column order, wrapped references and page headers.'};
+  return {text,incomplete:empty>0,note:(empty?empty+' page(s) had no readable text. ':'')+'Check column order, wrapped references and page headers.'};
  }finally{await task.destroy();}
 }
 if(typeof module==='object')module.exports={pageText,extract};else root.GKManuscript={extract};

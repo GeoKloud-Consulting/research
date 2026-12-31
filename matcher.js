@@ -18,7 +18,33 @@ function rank(title,abstract,queries){
  }
  return best;
 }
-function engine(body,repeat=false){
+// Full-text identity is stricter than token overlap. Preserve order, case and punctuation.
+const canonical=s=>String(s||'').normalize('NFC').replace(/\s+/gu,' ').trim();
+const titleKey=s=>words(s).map(t=>t.key).join(' ');
+function header(text){
+ return text.slice(0,2200).split(/^\s*(?:abstract|introduction|keywords|references)\b/im)[0];
+}
+function titleCandidate(text){
+ const lines=header(text).split(/\n/).map(canonical).filter(Boolean);
+ const i=lines.findIndex(line=>line.length>=14&&line.length<=260&&words(line).length>=3&&
+  !/journal|volume|issn|copyright|published|^page|^doi|https?:|www\.|@|university|department|^\d|[.!?]$/i.test(line));
+ if(i<0)return '';
+ const next=lines[i+1]||'';
+ const more=/\b(?:of|in|the|a|on|and|for|with|from|to|an|by)$|[:-]$/i.test(lines[i])||/^[a-z]/.test(next);
+ return canonical(lines[i]+(more&&next&&!/@|\d|https?:/i.test(next)?' '+next:'')).slice(0,260);
+}
+function titleMatch(text,title){
+ const candidate=titleKey(title||'');
+ return candidate.length>=16&&candidate.split(' ').length>=4&&(' '+titleKey(header(text))+' ').includes(' '+candidate+' ');
+}
+function percent(n,d){
+ if(!d)return '—';
+ if(n===d)return '100%';
+ if(n*100/d>=99.95)return '>99.9%';
+ return n&&n*100/d<0.05?'<0.1%':(n*100/d).toFixed(1)+'%';
+}
+function engine(body,repeat=false,completeText=null){
+ const details=[],original=canonical(completeText);
  const tokens=words(body),keys=tokens.map(t=>t.key),covered=new Uint8Array(keys.length);
  if(keys.length<10)throw Error('Add at least 10 words to the manuscript above.');
  const anchors=new Map(),matches=[],sources=[],repeats=new Set();
@@ -59,15 +85,21 @@ function engine(body,repeat=false){
  function compare(source){
   const other=words(source.text),a=other.map(t=>t.key);
   if(a.length<10)return false;
-  const hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length);
+  const hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length),reverse=new Uint8Array(a.length);
   for(let j=0;j+10<=a.length;j++){
    const key=gram(a,j,10);
+   if(exact.has(key))reverse.fill(1,j,j+10);
    if(exact.has(key)&&!seen.has(key)){
     seen.add(key);
     for(const i of exact.get(key))hits.add(i);
    }
   }
   merge(hits,source.name,local);
+  const sum=arr=>arr.reduce((n,v)=>n+v,0);
+  const forward=sum(local),back=sum(reverse);
+  const identical=!!original&&source.kind==='document'&&original===canonical(source.completeText);
+  const substantial=forward>=100||(forward>=40&&(back*2>=a.length||forward*4>=keys.length));
+  details.push({name:source.name,kind:source.kind,forward,back,size:a.length,identical,substantial,identity:source.identity||''});
   // Probe 12-word windows around a shared three-word anchor. Never add these to the score.
   for(let j=0;j+3<=a.length;j++){
    const positions=anchors.get(gram(a,j,3));
@@ -90,8 +122,8 @@ function engine(body,repeat=false){
   sources.push(source.name);
   return true;
  }
- return {compare,finish:()=>({count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches})};
+ return {compare,finish:()=>({count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches,details})};
 }
-const api={engine,rank};
+const api={engine,rank,percent,header,titleCandidate,titleMatch};
 if(typeof module==='object')module.exports=api;else root.GKMatcher=api;
 })(globalThis);

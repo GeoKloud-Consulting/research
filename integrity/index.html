@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="/suite.css">
   <link rel="stylesheet" href="/integrity.css">
   <script src="/integrity.js?v=2" defer></script>
-  <script src="/manuscript.js" defer></script>
-  <script src="/integrity-ui.js?v=online1" defer></script>
+  <script src="/manuscript.js?v=4" defer></script>
+  <script src="/integrity-ui.js?v=4" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/matcher.js?v=3"></script><script defer src="/similarity.js?v=3"></script>
+<script defer src="/matcher.js?v=4"></script><script defer src="/similarity.js?v=4"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -38,6 +38,8 @@
 #sim-results article mark{line-height:1.7}
 #sim-output details{overflow-wrap:anywhere}
 #sim-output .sim-metric{font-size:1.35rem;line-height:1.3}
+.sim-alert{padding:1rem;border-left:4px solid #ae3816;background:#fff2e7;color:#61240e;margin:1rem 0}
+#sim-summary strong{display:block;margin-block:.6rem}
 </style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -139,6 +141,11 @@
   <p>Upload or paste your <a href="#text-panel">manuscript above</a>, review the suggested terms, then start the comparison.</p>
   <label class="online-option"><input type="checkbox" id="sim-online" checked> Search online publications</label>
   <div id="sim-network">
+   <label for="sim-title">Possible publication title</label>
+   <input id="sim-title" maxlength="260" autocomplete="off" placeholder="Optional title search">
+   <label for="sim-doi">DOI on the opening page</label>
+   <input id="sim-doi" maxlength="300" autocomplete="off" placeholder="Optional DOI">
+   <p class="small">Review these suggestions. Remove private text and any DOI belonging to a citation before searching.</p>
    <label for="sim-topic">Search terms you’ll share</label>
    <input id="sim-topic" maxlength="180" autocomplete="off" placeholder="Add your manuscript or enter a topic">
    <p class="small">We suggest keywords on this device. Edit or remove sensitive terms before searching.</p>
@@ -148,11 +155,11 @@
    <label class="online-option"><input type="checkbox" id="sim-dois" checked> Include all detected reference DOIs</label>
    <div class="small" id="sim-ids"></div>
    <div class="import-panel small" id="sim-privacy"><strong>What leaves your browser?</strong>
-    <p>When you click “Check online sources”, Crossref receives the displayed search terms and selected DOIs. Europe PMC receives up to three words per search, those DOIs and public article IDs. DataCite receives the first search. These services can see your IP address.</p>
+    <p>When you click “Check online sources”, Crossref receives the displayed title, search terms and selected DOIs, including the opening DOI. Europe PMC receives up to three words per search, those DOIs and public article IDs. DataCite receives the first keyword search and any opening Zenodo DOI. Zenodo and supported publishers may receive public record or PDF requests. These services can see your IP address.</p>
     <p>Your files and remaining manuscript text stay on this device. Turn off online search to compare files privately.</p>
    </div>
   </div>
-  <details id="sim-more"><summary>Additional comparisons</summary>
+  <details id="sim-more"><summary>Additional comparisons · add the original file</summary>
    <label for="sim-files">Source documents</label>
    <input id="sim-files" type="file" multiple accept=".docx,.pdf,.txt">
    <p class="small">Up to five searchable PDFs, DOCX or text files, 20 MB each.</p>
@@ -164,7 +171,7 @@
  <div id="sim-output">
   <h2>Similarity report</h2>
   <div id="sim-summary" aria-live="polite"></div>
-  <p class="small">We prioritise references with DOIs and rank other records by shared topic terms. We try up to 10 open article bodies and compare available abstracts. Exact overlap counts each word once in runs of 10 or more, ignoring case and punctuation. Close matches use shared words and word pairs in 12-word passages and are excluded from the score. Quotations can match. Rewording and unsearched works can be missed.</p>
+  <p class="small">We prioritise references with DOIs and rank other records by shared topic terms. We attempt up to 10 full texts. Coverage is limited. Overall percentages are withheld with fewer than three article bodies or documents, failed online coverage, or an unverified possible original. Only equal complete extracted text, including references, after spacing and Unicode normalisation qualifies for 100% textual similarity. Source coverage counts the positions matched within that source. Review flags start at 100 matching words or at 40 words covering half a source or a quarter of your draft. Exact overlap counts each word once in runs of 10 or more, ignoring case and punctuation. Close matches use shared words and word pairs in 12-word passages and are excluded from the score. Quotations can match. Rewording and unsearched works can be missed.</p>
   <button class="secondary" id="sim-save" hidden>Download report (HTML)</button>
   <div id="sim-results"></div>
  </div>
