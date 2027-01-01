@@ -56,7 +56,7 @@ const steps=[
  ['planner','Plan the study'],['discovery','Review publications'],['gaps','Explore research gaps'],
  ['questionnaire','Design a survey'],['imagery','Find imagery'],['scripts','Prepare analysis scripts'],
  ['environment','Explore environmental data'],['statistics','Analyse data'],['map','Create maps'],
- ['doi','Verify references'],['integrity','Check the manuscript'],['journals','Find a journal']
+ ['doi','Verify references'],['publication','Prepare a publication'],['integrity','Check the manuscript'],['journals','Find a journal']
 ];
 const fields=['question','focus','area','period','deliverable','bbox'];
 function studyOf(p){
@@ -83,7 +83,7 @@ function saveButton(filename,make,study){
       if(!p&&list.value)throw Error('This project was removed.');
       const next=p||{id,name:name.value.trim(),notes:'',files:[],papers:[]};
       if(details)next.study=details;
-      next.files.push(new File([blob],filename,{type:blob.type}));next.updated=Date.now();return next;
+      next.files.push(new File([blob],typeof filename==='function'?filename():filename,{type:blob.type}));next.updated=Date.now();return next;
      });
      activate(id);dialog.close();message('Saved on this device in Research Workspace.');window.dispatchEvent(new Event('projectchange'));
     }catch(err){info.textContent=err.message;e.target.disabled=false}

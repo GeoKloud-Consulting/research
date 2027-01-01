@@ -110,6 +110,11 @@ async function show(){
   const file=new File([$('code').textContent],'Geospatial script.'+($('target').value==='gee'?'js':'py'),{type:'text/plain'});
   await update(old=>old.files.push(file));return 'Saved a copy in '+p.name+'.';
  });
+ if(tool==='map')action('Save map figure',async()=>{
+  const figure=await window.GKMapFigure();
+  await update(old=>old.files.push(new File([figure],'Map figure.png',{type:'image/png'})));
+  return 'PNG saved. Open Publication Studio to add a caption and source.';
+ });
  if(tool==='map')save('Save editable map','GeoKloud-map.project.json',()=>window.GKProjectMap?.());
  const inputs={
   statistics:[['upload',/\.(csv|xlsx)$/i,'table']],

@@ -291,9 +291,11 @@ root.GKTools=function({$,on,value,canvas,ctx,layers,draw,status,download,make,in
   sync();draw();
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{if(drag){drag=null;draw();}});
- async function exportMap(){
+ root.GKMapFigure=()=>exportMap(true);
+ async function exportMap(figure=false){
   try{
-   const format=value('format'),p=page;
+   if(figure&&$('map-export').disabled)throw Error('Prepare a map before saving a figure.');
+   const format=figure?'png':value('format'),p=page;
    const paint=c=>root.GKRender(c,layers,options,atlas());
    if(format==='svg'){
     const svg=O.svg(document.createElement('canvas').getContext('2d'),p,paint);
@@ -309,8 +311,9 @@ root.GKTools=function({$,on,value,canvas,ctx,layers,draw,status,download,make,in
    if(!file)throw Error('Export failed. Reduce the page size.');
    const bytes=new Uint8Array(await file.arrayBuffer());
    const output=format==='pdf'?O.pdf(bytes,p.width,p.height,p.px,p.py):new Blob([O.density(bytes,mime,Math.round(p.px*25.4/p.width))],{type:mime});
+   if(figure)return output;
    download(output,'geokloud-map.'+format);
-  }catch(e){status(e.message,true);}
+  }catch(e){if(figure)throw e;status(e.message,true);}
  }
  function reset(){
   elements={};notes=[];zoom=null;chosen='';moving=null;
