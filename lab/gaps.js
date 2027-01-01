@@ -3,6 +3,10 @@ const {$,el,link,message,table,papers,exportsFor}=Lab;
 let saved=[];
 try{saved=papers()}catch{message('Matrix unavailable. Paste studies below.',true)}
 $('count').textContent='('+saved.length+')';
+window.addEventListener('projectpapers',e=>{
+ saved=e.detail;$('saved').checked=true;
+ $('count').textContent='('+saved.length+' from project only)';reset();
+});
 const norm=t=>String(t).toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const stop=new Set('about across after among analysis based before between could during effects evidence findings found from further limitations methods results research should study studies these their there through using which within would'.split(' '));
 function reset(){$('result').replaceChildren();message('')}

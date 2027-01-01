@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Organise projects, notes, publications, maps and reports on this device.">
+  <meta name="description" content="Save or open a project to connect the research tools in this tab.">
   <link rel="canonical" href="https://research.geokloudconsulting.com/workspace/">
   <link rel="icon" href="/logo.png?v=3920edbd">
   <title>Research Workspace | GeoKloud Consulting</title>
   <link rel="stylesheet" href="/research.css">
 <link rel="stylesheet" href="/lab/lab.css"><script defer src="/discovery/office.js"></script>
 <script defer src="/lab/kit.js"></script>
-<script defer src="/lab/workspace.js"></script></head>
+<script defer src="/lab/workspace.js"></script><link rel="stylesheet" href="/lab/flow.css">
+</head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -29,8 +30,15 @@
       </nav>
     </div>
   </header>
-  <main id="main" class="lab"><section class="lab-head"><div class="wrap"><a href="/tools/">Research tools</a><h1>Research Workspace</h1><p>Organise projects, notes, publications, maps and reports on this device.</p></div></section><div class="wrap lab-body"><div id="handoff" hidden></div><div class="layout"><div class="panel"><h2>My projects</h2><button id="new" class="primary">New project</button><div id="list"></div><p class="hint">Projects live in this browser. Anyone using this browser profile can access them. Download backups before clearing site data.</p><label>Restore a backup as a new project<input type="file" id="restore" accept=".json"></label></div>
-<div class="panel"><h2 id="heading">Start a project</h2><form id="edit"><label>Project name<input id="name" required maxlength="140" placeholder="Abuja land use survey"></label><label>Research question and notes<textarea id="notes" rows="5"></textarea></label>
+  <main id="main" class="lab"><section class="lab-head"><div class="wrap"><a href="/tools/">Research tools</a><h1>Research Workspace</h1><p>Organise projects, notes, publications, maps and reports on this device.</p></div></section><div class="wrap lab-body"><div id="handoff" hidden></div><div class="layout"><div class="panel"><h2>My projects</h2><button id="new" class="primary">New project</button><div id="list"></div><section id="route" hidden></section><p class="hint">Projects live in this browser. Anyone using this browser profile can access them. Download backups before clearing site data.</p><label>Restore a backup as a new project<input type="file" id="restore" accept=".json"></label></div>
+<div class="panel"><h2 id="heading">Start a project</h2><form id="edit"><label>Project name<input id="name" required maxlength="140" placeholder="Abuja land use survey"></label><label>Research question<textarea id="question" rows="2" maxlength="1200"></textarea></label>
+<details class="study-details"><summary>Study area, period and output</summary>
+<label>Research area<input id="focus" maxlength="180" placeholder="Urban flood risk"></label>
+<label>Study location<input id="area" maxlength="180" placeholder="Abuja, Nigeria"></label>
+<label>Study period<input id="period" maxlength="100" placeholder="2015–2025"></label>
+<label>Intended output<input id="deliverable" maxlength="180" placeholder="Flood risk report"></label>
+<label>Optional WGS84 bounds, west, south, east, north<input id="bbox" maxlength="120"></label></details>
+<label>Private project notes<textarea id="notes" rows="5"></textarea></label>
 <label>Add files to this device<input type="file" multiple id="files"></label><div id="attachments"></div><h3>Publications</h3><div id="papers"></div><div class="row"><button type="button" id="import">Add saved matrix papers</button><a href="/discovery/">Find papers</a></div>
 <div class="row"><button class="primary">Save project</button><button type="button" id="backup">Download backup</button><button id="delete" type="button">Delete project</button></div></form><p role="status" id="status"></p>
 <div class="row"><a href="/statistics/">Analyse data</a><a href="/map/">Map Studio</a><a href="/integrity/">Check a draft</a></div></div></div></div></main>

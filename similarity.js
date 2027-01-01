@@ -13,6 +13,7 @@ for(const id of ['sim-form','review-form']){
  $(id).addEventListener('input',clear);
  $(id).addEventListener('reset',clear);
 }
+window.GKProjectReport=()=>report;
 $('sim-save').onclick=()=>{
  const a=node('a','Download');
  a.href=URL.createObjectURL(new Blob([report],{type:'text/html;charset=utf-8'}));
@@ -699,4 +700,5 @@ $('sim-form').onsubmit=async event=>{
  finally{if(live()){$('sim-live').hidden=true;$('sim-run').disabled=false;$('sim-cancel').hidden=true}}
 };
 })();
+
 

@@ -1,0 +1,25 @@
+.project-strip{background:#e7f4fd;color:#133b5f;border-bottom:1px solid #c1d9ed;font-size:.9rem}
+.project-strip .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding-block:12px}
+.project-strip a{font-weight:650;overflow-wrap:anywhere}
+.project-strip a:first-child{max-width:min(100%,320px)}
+.project-strip button,.project-strip select{padding:7px 10px;background:white;color:#124774;border:1px solid #a8c7dd;border-radius:6px;font:inherit;max-width:100%}
+.project-strip select{width:min(100%,200px)}
+.project-strip button:hover{background:#123c65;color:white}
+.project-strip [role=status]:empty{display:none}
+.project-strip [role=status]{flex-basis:100%;overflow-wrap:anywhere}
+.lab #route{border-top:1px solid #dce5ee;margin-top:24px;padding-top:22px}
+.lab #route progress{display:block;width:100%;accent-color:#1371a4;margin-bottom:12px}
+.lab #route>a{display:block;font-weight:650;margin:14px 0}
+.lab .task-row{display:flex;align-items:center;gap:12px;border-top:1px solid #e0e9ef;padding:9px 0}
+.lab .task-row input{width:19px;height:19px;margin:0;accent-color:#146b94}
+.lab .task-row input:checked+a{color:#416858}
+.lab .study-details{padding-block:10px}
+.study-details summary{cursor:pointer;color:#14547c;font-weight:650}
+.lab .selected-project{border-left:4px solid #1687d9;padding-left:10px}
+#main dialog:has(select[aria-label="Project"]){width:min(92%,440px);padding:24px;border:1px solid #afc4d4;border-radius:12px;color:#123c65}
+#main dialog:has(select[aria-label="Project"]) h2{font-size:1.4rem}
+#main dialog:has(select[aria-label="Project"]) :is(select,input){width:100%;padding:10px;margin:8px 0}
+#main dialog:has(select[aria-label="Project"]) button{padding:9px 16px;border:1px solid #afc4d4;border-radius:5px;margin:8px 8px 0 0}
+#main dialog:has(select[aria-label="Project"])::backdrop{background:#071b3566}
+@media(max-width:650px){.project-strip .wrap{gap:6px 10px}.project-strip button,.project-strip select{font-size:.84rem}.project-strip a:first-child{flex-basis:100%}}
+@media print{.project-strip{display:none}}

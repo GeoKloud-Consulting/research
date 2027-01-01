@@ -47,13 +47,17 @@ root.GKTools=function({$,on,value,canvas,ctx,layers,draw,status,download,make,in
   to.push(snapshot());restore(from.pop());
  });
  const imageURL=img=>img.toDataURL('image/png');
- action('save-project',()=>{
+ function projectBlob(){
   const s=snapshot();
   for(const l of s.layers)if(l.data.image)l.data={...l.data,image:imageURL(l.data.image)};
   for(const n of s.notes)if(n.image)n.image=imageURL(n.image);
   const file=new Blob([JSON.stringify(s)],{type:'application/json'});
   if(file.size>128*1024*1024)throw Error('This project exceeds 128 MB. Remove some rasters.');
-  download(file,'GeoKloud-map.project.json');
+  return file;
+ }
+ window.GKProjectMap=projectBlob;
+ action('save-project',()=>{
+  download(projectBlob(),'GeoKloud-map.project.json');
   status('Saved a local project with vector data and raster previews. Keep your original rasters.');
  });
  async function readImage(src,limit){
