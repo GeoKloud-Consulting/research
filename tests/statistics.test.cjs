@@ -38,3 +38,28 @@ test('missing data, invalid types and constant predictors',()=>{
  assert.throws(()=>calculate('reg',[1,1,1],[1,3,4]));
  assert.throws(()=>calculate('trend',[1,1,2],[1,3,4]));
 });
+test('recommendations use complete groups and respect paired or unsupported designs',()=>{
+ const {suggest}=require('../lab/analysis.js');
+ const rows=[['A',3],['B',4],['C','']];
+ const choose=d=>suggest('compare',d,rows,[0,1]).method;
+ assert.equal(choose('independent'),'welch');
+ rows[2][1]=0;
+ assert.equal(choose('independent'),'anova');
+ assert.equal(choose('paired'),'paired');
+ for(const d of ['repeated','clustered'])assert.equal(choose(d),null);
+ for(const d of ['binary','ordinal'])assert.equal(suggest('association',d,rows,[0,1]).method,null);
+});
+test('report keeps withheld inference and missing data visible',()=>{
+ for(const r of [calculate('cor',x,x),calculate('reg',x,x),calculate('chi',[1,2],[3,4])]){
+  assert.match(r.interpretation,/withheld/);
+  assert.doesNotMatch(r.interpretation,/p =|undefined|NaN|95% CI/);
+ }
+ assert.match(calculate('describe',[1,2,null]).notes.join(' '),/missingness/);
+});
+test('interpretation uses the selected contrast and the numerical evidence',()=>{
+ const a=calculate('paired',x,y);
+ assert.match(a.interpretation,/0 minus 1/);
+ assert.match(a.interpretation,/provide evidence against/);
+ assert.match(a.interpretation,/95% CI/);
+ assert.match(calculate('welch',[1,1,1,2,2,2,2,2],y).interpretation,/insufficient evidence/);
+});

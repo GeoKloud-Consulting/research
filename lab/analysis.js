@@ -6,9 +6,10 @@ const sq=(x,m=mean(x))=>sum(x.map(v=>(v-m)**2));
 const variance=x=>sq(x)/(x.length-1);
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const fmt=v=>typeof v==='number'?Number(v.toPrecision(6)):v;
+const isNumber=v=>/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(String(v).trim())&&Number.isFinite(+v);
 const number=v=>{
  const s=String(v).trim();
- check(/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Number.isFinite(+s),'Use numeric data without units or thousands separators. Blank cells are omitted.');
+ check(isNumber(s),'Use numeric data without units or thousands separators. Blank cells are omitted.');
  return +s;
 };
 const dot=(x,y)=>sum(x.map((v,i)=>v*y[i]));
@@ -42,6 +43,74 @@ const guides={
  alpha:'Use items on compatible scales. Reverse-code negatively worded items first. Reliability does not establish validity.',
  pca:'Standardised variables use the sample correlation matrix. Review outliers, sample size and component stability. Coefficient signs can reverse.'
 };
+const goals={
+ summary:['Summarise a measurement','describe','Use the mean and median to describe centre and the SD and IQR to describe spread.'],
+ compare:['Compare group averages',null,''],
+ association:['Examine a relationship',null,''],
+ trend:['Estimate change over time','trend','A slope estimates average linear change per time unit. Select numeric time first and the measurement second.'],
+ reliability:['Assess a questionnaire scale','alpha','Alpha summarises internal consistency across items intended to measure the same construct. Select the items, excluding any total score.'],
+ reduce:['Reduce a set of variables','pca','PCA summarises correlated measurements in fewer components. Choose numeric variables and exclude identifiers.']
+};
+const designs={
+ compare:{
+  independent:['Different people or sites in each group',null,''],
+  paired:['Same units twice or matched pairs','paired','Differences within pairs remove between-unit variation. Use one row per pair with the first and second measurements in separate columns.'],
+  repeated:['Three or more repeated measurements',null,'Consider repeated-measures ANOVA or a mixed model. The independent-group tests here would ignore the matching.'],
+  clustered:['Clustered or dependent observations',null,'Use a model that accounts for the sampling clusters or spatial dependence.']
+ },
+ association:{
+  numeric:['Two numeric measurements · linear association','cor','Pearson’s r measures the direction and strength of a linear relationship.'],
+  model:['Estimate a numeric outcome from one numeric predictor','reg','A fitted line estimates the change in the mean outcome per unit of the predictor. Select the predictor first.'],
+  categories:['Two categorical variables','chi','Compare observed category combinations with counts expected under independence. Use individual records, including for numeric category codes.'],
+  ordinal:['Ranks or ordinal responses',null,'Consider a rank-based measure such as Spearman’s correlation. Numeric codes alone do not establish equal spacing.'],
+  binary:['Binary outcome and a numeric predictor',null,'Consider logistic regression for a binary outcome. The simple linear model here assumes a continuous outcome.']
+ }
+};
+function suggest(goal,design,rows,ids){
+ const route=designs[goal]?designs[goal][design]:goals[goal];
+ if(!route)return {reason:'Choose your study design to continue.'};
+ let [,method,reason]=route;
+ if(design==='independent'&&goal==='compare'){
+  if(ids.length!==2||ids[0]===ids[1])return {reason:'Select a grouping column and a separate numeric outcome.'};
+  const groups=new Set(rows.filter(row=>ids.every(i=>String(row[i]??'').trim())).map(row=>String(row[ids[0]]).trim()));
+  const g=groups.size;
+  if(g<2||g>50)return {reason:'Found '+g+' groups with complete rows. Select a grouping column with 2 to 50 levels and a numeric outcome.'};
+  method=g===2?'welch':'anova';
+  reason=g===2?'Two independent groups were found. Welch’s test compares their means and allows unequal variances.':g+' independent groups specified. ANOVA tests their means together. If variances differ substantially, consider Welch’s ANOVA outside this tool.';
+ }
+ return {method,reason};
+}
+function explain(method,n,names,output,probability){
+ const [x,y]=names;
+ const value=key=>output.findLast(row=>row[0]===key)?.[1];
+ const ci=()=> ' (95% CI '+value('95% confidence interval')+')';
+ let text='';
+ switch(method){
+  case 'describe':
+   text=x+' had a mean of '+value('Mean')+' (SD '+value('Sample SD')+') and a median of '+value('Median')+' (IQR '+value('IQR')+'). '+value('Possible outliers')+' observations fell beyond the IQR fences. Check these records before considering exclusion.';break;
+  case 'cor':
+   text='The sample linear correlation between '+x+' and '+y+' was r = '+value('Pearson r')+'. A correlation near zero can still accompany a curved relationship. Correlation alone cannot establish causation.';break;
+  case 'reg':case 'trend':
+   text='The estimated slope for '+y+' was '+value('Slope')+' per unit of '+x+(probability===undefined?'':ci())+'. The fitted line accounted for '+fmt(value('R²')*100)+'% of the observed variance in '+y+'. '+
+    (method==='trend'?'Check residuals in time order for seasonal patterns or dependence before using the interval or p-value.':'Review residuals and influential observations before predicting. This estimate alone cannot show causation.');break;
+  case 'paired':case 'welch':
+   text='The estimated mean difference in '+(method==='paired'?'paired measurements ('+x+' minus '+y+')':y+' ('+output[0][0]+' minus '+output[1][0]+')')+' was '+value('Estimate')+ci()+'. A negative estimate means the first mean was lower.';break;
+  case 'anova':
+   text='For '+y+' grouped by '+x+', F('+value('Degrees of freedom')+') = '+value('F')+'. Group membership accounted for '+fmt(value('Eta squared')*100)+'% of the observed variation. The overall test cannot identify which groups differ.';break;
+  case 'chi':
+   text='For '+x+' and '+y+', χ²('+value('Degrees of freedom')+') = '+value('Pearson χ²')+' and Cramér’s V = '+value('Cramér’s V')+'. Compare the observed and expected counts to locate the largest discrepancies.';break;
+  case 'alpha':
+   text='Across '+names.length+' items, Cronbach’s α = '+output[0][1]+'. Inspect item coding and relatedness. Alpha alone cannot establish that the items measure a single construct.';break;
+  case 'pca':
+   text='The first component accounted for '+fmt(output[0][1]*100/names.length)+'% of standardised variance. Compare absolute coefficients to see which variables contribute most to its direction.';break;
+ }
+ if(probability!==undefined){
+  const p=output.at(-1);
+  text+=' At α = 0.05, the data '+(probability<.05?'provide evidence against ':'provide insufficient evidence against ')+p[2]+' (p '+(String(p[1]).startsWith('<')?'':'= ')+p[1]+').';
+  text+=probability<.05?' Judge practical importance using the effect size and study context.':' This does not establish the absence of an effect.';
+ }else if(['chi','reg','trend','cor'].includes(method))text+=' Inference was withheld. See the checks below.';
+ return 'Based on '+n+' complete rows. '+text;
+}
 function analyse(method,headers,rows,ids){
  const names=ids.map(i=>headers[i]),k=ids.length,groups=['welch','anova','chi'].includes(method);
  check(new Set(ids).size===k&&k>=(method==='describe'?1:2),'Choose distinct variables.');
@@ -55,10 +124,11 @@ function analyse(method,headers,rows,ids){
  const output=[],notes=[guides[method]];
  let chart={style:'line',points:x.map((v,i)=>[i+1,v]),x:'Row',y:names[0]};
  function add(label,value,detail=''){check(typeof value!=='number'||Number.isFinite(value),'Calculation outside the supported numeric range. Check the data.');output.push([label,fmt(value),detail])}
+ let probability;
  function pvalue(p,label){
   check(Number.isFinite(p)&&p>=0&&p<=1,'Probability unavailable for these data.');
-  add('p-value',p<.000001?'<0.000001':p,label);
-  notes.push((p<.05?'Evidence against ':'Insufficient evidence against ')+label+' at α = 0.05, subject to the assumptions above.');
+  probability=p;
+  add('p-value',p<.000001?'<0.000001':Math.abs(p-.05)<.000001&&p!==.05?p.toPrecision(12):p,label);
  }
  function test(diff,se,df,label){
   check(se>0&&Number.isFinite(df),'The test requires variation in the observations.');
@@ -145,8 +215,9 @@ function analyse(method,headers,rows,ids){
    vector.forEach((v,l)=>add('PC'+(i+1)+' · '+names[l],v,'Eigenvector coefficient'));
   });
  }
- return {n,excluded:rows.length-n,output,notes,chart,names};
+ if(n<rows.length)notes.push('Rows with blanks in selected columns were omitted. Check whether missingness could bias the result.');
+ return {interpretation:explain(method,n,names,output,probability),n,excluded:rows.length-n,output,notes,chart,names};
 }
-const api={analyse,guides};
+const api={analyse,isNumber,guides,goals,designs,suggest};
 if(typeof module==='object')module.exports=api;else root.Stats=api;
 })(globalThis);

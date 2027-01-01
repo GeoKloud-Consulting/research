@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Explore a spreadsheet, test a hypothesis and export the results.">
+  <meta name="description" content="Choose a statistical method, analyse your data and interpret the results.">
   <link rel="canonical" href="https://research.geokloudconsulting.com/statistics/">
   <link rel="icon" href="/logo.png?v=3920edbd">
   <title>Statistical Analysis Studio | GeoKloud Consulting</title>
   <link rel="stylesheet" href="/research.css">
 <link rel="stylesheet" href="/lab/lab.css"><script defer src="/lab/jstat.min.js"></script>
 <script defer src="/lab/read-excel-file.min.js"></script>
-<script defer src="/lab/analysis.js"></script>
+<script defer src="/lab/analysis.js?v=guide"></script>
 <script defer src="/discovery/office.js"></script>
 <script defer src="/lab/kit.js"></script>
-<script defer src="/lab/statistics.js"></script><link rel="stylesheet" href="/lab/flow.css">
+<script defer src="/lab/statistics.js?v=guide"></script><link rel="stylesheet" href="/lab/flow.css">
 <script defer src="/lab/flow.js"></script>
 </head>
 <body>
@@ -34,11 +34,14 @@
       </nav>
     </div>
   </header>
-  <main id="main" class="lab"><section class="lab-head"><div class="wrap"><a href="/tools/">Research tools</a><h1>Statistical Analysis Studio</h1><p>Explore a spreadsheet, test a hypothesis and export the results.</p></div></section><div class="wrap lab-body"><div id="handoff" hidden></div><div class="layout"><div><section class="panel inputs"><h2>1 · Load your data</h2><label>CSV or Excel workbook<input id="upload" type="file" accept=".xlsx,.csv,.tsv,.txt"></label><p class="hint">Use a header row with unique names. Excel uses the first worksheet. Files stay in your browser. Up to 10 MB and 50,000 data rows.</p><label>Or paste data<textarea id="paste" rows="4" placeholder="Year,Rainfall,Yield&#10;2020,950,2.3"></textarea></label>
+  <main id="main" class="lab"><section class="lab-head"><div class="wrap"><a href="/tools/">Research tools</a><h1>Statistical Analysis Studio</h1><p>Choose a statistical method, analyse your data and interpret the results.</p></div></section><div class="wrap lab-body"><div id="handoff" hidden></div><div class="layout"><div><section class="panel inputs"><h2>1 · Load your data</h2><label>CSV or Excel workbook<input id="upload" type="file" accept=".xlsx,.csv,.tsv,.txt"></label><p class="hint">Use a header row with unique names. Excel uses the first worksheet. Files stay in your browser. Up to 10 MB and 50,000 data rows.</p><label>Or paste data<textarea id="paste" rows="4" placeholder="Year,Rainfall,Yield&#10;2020,950,2.3"></textarea></label>
 <div class="row"><button id="load">Read table</button><button id="demo">Try sample data</button></div><p id="data-note" class="hint"></p></section>
 <section class="panel inputs" id="setup" hidden><h2>2 · Choose a method</h2>
-<label>Analysis<select id="method"><option value="describe">Descriptive statistics</option><option value="cor">Pearson correlation</option><option value="reg">Simple linear regression</option><option value="trend">Linear time trend</option><option value="welch">Independent t-test (Welch)</option><option value="paired">Paired t-test</option><option value="anova">One-way ANOVA</option><option value="chi">Chi-square independence test</option><option value="alpha">Cronbach’s alpha</option><option value="pca">Principal component analysis</option></select></label>
-<label id="x-wrap"><span id="x-label">Variable</span><select id="x"></select></label><label id="y-wrap">Outcome or second variable<select id="y"></select></label><fieldset id="multi"><legend>Numeric items</legend><div id="items"></div></fieldset>
+<label>What do you want to do?<select id="goal"><option value="">Choose a method myself</option></select></label>
+<label id="design-wrap" hidden>Which design fits your study?<select id="design"></select></label>
+<div id="recommendation" hidden aria-live="polite" class="notice"><strong id="suggested"></strong><p id="why"></p></div>
+<label id="manual">Analysis<select id="method"><option value="describe">Descriptive statistics</option><option value="cor">Pearson correlation</option><option value="reg">Simple linear regression</option><option value="trend">Linear time trend</option><option value="welch">Independent t-test (Welch)</option><option value="paired">Paired t-test</option><option value="anova">One-way ANOVA</option><option value="chi">Chi-square independence test</option><option value="alpha">Cronbach’s alpha</option><option value="pca">Principal component analysis</option></select></label>
+<div id="variables"><label id="x-wrap"><span id="x-label">Variable</span><select id="x"></select></label><label id="y-wrap"><span id="y-label">Outcome or second variable</span><select id="y"></select></label><fieldset id="multi"><legend>Numeric items</legend><div id="items"></div></fieldset></div>
 <p id="guide" class="hint"></p><button class="primary" id="run">Run analysis</button></section><p role="status" id="status"></p></div>
 <section class="panel"><h2>Analysis results</h2><div id="results"><p>Load a table and choose your variables. The results include a chart, a statistical summary and checks to review before interpretation.</p></div><details><summary>Data preview</summary><div id="preview"></div></details></section></div></div></main>
   <footer class="site-footer"><div class="wrap">
