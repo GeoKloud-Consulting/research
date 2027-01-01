@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#071b35">
-  <meta name="description" content="Open dedicated research tools for planning, DOI metadata, satellite imagery and citation checks.">
+  <meta name="description" content="Find free tools for literature reviews, study design, surveys, statistics, mapping and publication.">
   <link rel="canonical" href="https://research.geokloudconsulting.com/tools/">
   <link rel="icon" href="/logo.png?v=3920edbd">
   <title>Research tools | GeoKloud Consulting</title>
   <link rel="stylesheet" href="/research.css">
-  <script defer src="/navigation.js"></script>
+  <link rel="stylesheet" href="/tools/cards.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,31 +23,105 @@
         <a href="/">Overview</a>
         <a href="/about/">About us</a>
         <a href="/capabilities/">Capabilities</a>
-        <details class="tools-menu">
-          <summary>Research tools</summary>
-          <div class="tools-list">
-            <a href="/tools/" aria-current="page">All research tools</a>
-            <a href="/discovery/">Research Discovery</a>
-            <a href="/planner/">Research Planner</a>
-            <a href="/doi/">Reference verification</a>
-            <a href="/integrity/">Research Integrity Centre</a>
-            <a href="/imagery/">Data Hub · Satellite imagery</a>
-            <a href="/map/">GeoKloud Map Studio</a>
-            <a href="/scripts/">Geospatial Script Generator</a>
-            <a href="/environment/">Environmental Intelligence</a>
-          </div>
-        </details>
+        <a href="/tools/" aria-current="page">Research tools</a>
         <a href="/enquiry/" class="nav-cta">Discuss a project</a>
       </nav>
     </div>
   </header>
   <main id="main">
     <section class="page-intro"><div class="wrap"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Research Centre</a><span aria-hidden="true">/</span><span aria-current="page">Research tools</span></nav><h1>Research tools</h1><p>Free research tools for planning, fieldwork, analysis and publication. No account required.</p></div></section>
-    <section class="section directory-section"><div class="wrap entry-grid"><div class="entry-intro"><h2>Choose a workspace.</h2><div class="actions"><a class="primary" href="/copilot/">GeoKloud Copilot →</a><a href="/discovery/">Research discovery →</a><a href="/planner/">Research planner →</a></div><p>Start a project, design a survey or choose a tool for your current task.</p><p class="small">Use the tools for free or request a quote for work delivered by our team.</p><a class="secondary" href="/enquiry/">Commission an analysis →</a><p><a href="/store/">Browse the Digital Store →</a></p></div><div class="workspace-directory"><a class="workspace-link" href="/workspace/"><div><strong>Research Workspace</strong><p>Organise projects, notes, publications, maps and reports on this device.</p></div><span class="workspace-action">Open →</span></a>
-<a class="workspace-link" href="/statistics/"><div><strong>Statistical Analysis Studio</strong><p>Explore a spreadsheet, test a hypothesis and export the results.</p></div><span class="workspace-action">Open →</span></a>
-<a class="workspace-link" href="/gaps/"><div><strong>Research Gap Finder</strong><p>Compare the studies in your reading list and identify questions worth investigating.</p></div><span class="workspace-action">Open →</span></a>
-<a class="workspace-link" href="/questionnaire/"><div><strong>Questionnaire Designer</strong><p>Build a field survey, preview the questions and export an XLSForm for KoboToolbox.</p></div><span class="workspace-action">Open →</span></a>
-<a class="workspace-link" href="/journals/"><div><strong>Journal Finder</strong><p>Find journals by subject or publication history and check author guidance and fees.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/imagery/"><div><strong>GeoKloud Data Hub</strong><p>Find satellite scenes and environmental data for your study area.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/map/"><div><strong>GeoKloud Map Studio</strong><p>Style local spatial data and export a high-resolution map.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/integrity/"><div><strong>Research Integrity Centre</strong><p>Check citations, verify DOIs and screen manuscripts for text similarity.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/scripts/"><div><strong>Geospatial Script Generator</strong><p>Generate scripts for terrain, crops, water, fire, land cover and more in Earth Engine, Python or QGIS.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/discovery/"><div><strong>Research Discovery Engine</strong><p>Search publications, save references and build a literature review matrix.</p></div><span class="workspace-action">Open →</span></a><a class="workspace-link" href="/environment/"><div><strong>Environmental Intelligence Portal</strong><p>Explore rainfall, screen for surface water and map changes in your own observations.</p></div><span class="workspace-action">Open →</span></a></div></div></section>
+    <div class="tool-shelf"><div class="wrap">
+    <section aria-labelledby="group-0">
+      <h2 id="group-0">Plan your research</h2>
+      <div class="tool-grid">
+        <a href="/copilot/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+          <h3>GeoKloud Copilot</h3>
+          <p>Find the right tool for your next step.</p>
+        </a>
+        <a href="/planner/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H4v17h16V5h-4M8 3h8v4H8zM8 12h8M8 17h5"/></svg>
+          <h3>Research Planner</h3>
+          <p>Build a study brief and choose methods.</p>
+        </a>
+        <a href="/discovery/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg>
+          <h3>Research Discovery</h3>
+          <p>Find papers and save references.</p>
+        </a>
+        <a href="/gaps/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h1m5 0h1m0 6v1m-7-1v1"/></svg>
+          <h3>Research Gap Finder</h3>
+          <p>Spot underexplored themes in your reading.</p>
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="group-1">
+      <h2 id="group-1">Collect and analyse data</h2>
+      <div class="tool-grid">
+        <a href="/workspace/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h8l2 3h10v12H2zM2 11h20"/></svg>
+          <h3>Research Workspace</h3>
+          <p>Keep project files and notes on this device.</p>
+        </a>
+        <a href="/questionnaire/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l2 2 4-5M12 6h9M3 16l2 2 4-5M12 16h9"/></svg>
+          <h3>Questionnaire Designer</h3>
+          <p>Create surveys and export to KoboToolbox.</p>
+        </a>
+        <a href="/statistics/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16v-5m5 5V4m5 12V8"/></svg>
+          <h3>Statistical Analysis Studio</h3>
+          <p>Run statistical tests on your spreadsheet.</p>
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="group-2">
+      <h2 id="group-2">Explore and map places</h2>
+      <div class="tool-grid">
+        <a href="/imagery/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+          <h3>GeoKloud Data Hub</h3>
+          <p>Find satellite images by area and date.</p>
+        </a>
+        <a href="/map/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></svg>
+          <h3>GeoKloud Map Studio</h3>
+          <p>Style layers and export maps.</p>
+        </a>
+        <a href="/environment/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-13zM8 15q0 3 3 3"/></svg>
+          <h3>Environmental Intelligence</h3>
+          <p>Explore rainfall, surface water and field data.</p>
+        </a>
+        <a href="/scripts/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l-5 5 5 5M17 7l5 5-5 5M14 3l-4 18"/></svg>
+          <h3>Geospatial Script Generator</h3>
+          <p>Generate Earth Engine, Python or QGIS scripts.</p>
+        </a>
+      </div>
+    </section>
+    <section aria-labelledby="group-3">
+      <h2 id="group-3">Check and publish</h2>
+      <div class="tool-grid">
+        <a href="/doi/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
+          <h3>Reference Verification</h3>
+          <p>Check titles, authors and dates against DOIs.</p>
+        </a>
+        <a href="/integrity/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></svg>
+          <h3>Research Integrity Centre</h3>
+          <p>Check citations and compare manuscript wording.</p>
+        </a>
+        <a href="/journals/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>
+          <h3>Journal Finder</h3>
+          <p>Find journals by topic and check fees.</p>
+        </a>
+      </div>
+    </section>
+    </div></div>
   </main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
@@ -69,3 +143,4 @@
   </a>
 </body>
 </html>
+
