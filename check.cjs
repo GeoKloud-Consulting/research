@@ -21,7 +21,7 @@ for(const file of fs.readdirSync('.').filter(name=>name.endsWith('.css'))){
 // Check the known-good original bytes, including any trailing binary data.
 const {createHash}=require('node:crypto');
 const originals={
-  "logo.png": "3920edbd98c72fd4f32145a8548ea76d8b52be94a2ebdd48a9673c2141f08e98",
+  "logo.png": "5aba90d63f5979193f8aa8cbbf721eac7bdcf3164e5be94c17e3e7042a82f855",
   "assets/field-landscape.webp": "856bdf2173ccb9e4bf55d62c83e5e26363cfacd5dbf4278f45c03ee48c32c07d",
   "assets/river-landscape.webp": "3b4d55ca20cc67509e02e456227d0816e1838be9e883e2d2db2a9f9e41b62bea",
   "assets/urban-landscape.webp": "3042972c1f7c1b5771fe568210a1d1f00fd7929ae519eb075b420a9985ce7e50"

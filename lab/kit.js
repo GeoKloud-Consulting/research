@@ -53,9 +53,9 @@ function activate(id){
  try{if(id)sessionStorage.setItem(activeKey,id);else sessionStorage.removeItem(activeKey)}catch{}
 }
 const steps=[
- ['planner','Plan the study'],['discovery','Review publications'],['gaps','Explore research gaps'],
- ['questionnaire','Design a survey'],['imagery','Find imagery'],['scripts','Prepare analysis scripts'],
- ['environment','Explore environmental data'],['statistics','Analyse data'],['map','Create maps'],
+ ['planner','Plan the study'],['discovery','Review publications'],['references','Organise references'],['review','Screen studies'],['gaps','Explore research gaps'],
+ ['sample-size','Plan the sample'],['questionnaire','Design a survey'],['imagery','Find imagery'],['scripts','Prepare analysis scripts'],
+ ['environment','Explore environmental data'],['cleaning','Clean data'],['statistics','Analyse data'],['advanced','Fit models or run rank tests'],['map','Create maps'],
  ['doi','Verify references'],['publication','Prepare a publication'],['integrity','Check the manuscript'],['journals','Find a journal']
 ];
 const fields=['question','focus','area','period','deliverable','bbox'];
@@ -98,7 +98,7 @@ function exportsFor(parent,title,headers,rows){
  for(const [ext,label] of [['xlsx','Excel'],['docx','Word']])bar.append(btn('Download '+label,()=>download(title+'.'+ext,make(ext))));
  bar.append(saveButton(title+'.xlsx',()=>make('xlsx')));parent.append(bar);
 }
-function csv(text){
+function csv(text,preserve=false){
  const rows=[];let row=[],cell='',quoted=false;
  const sep=text.split(/\r?\n/)[0].includes('\t')?'\t':',';
  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -106,7 +106,7 @@ function csv(text){
   const c=text[i]??'\n';
   if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
   else if(!quoted&&(c===sep||c==='\n')){
-   row.push(cell.trim());cell='';
+   row.push(preserve?cell:cell.trim());cell='';
    if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}
   }else cell+=c;
  }

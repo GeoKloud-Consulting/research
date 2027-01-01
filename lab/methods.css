@@ -1,0 +1,8 @@
+.lab .lab-head{padding-block:1.6rem}
+#output{overflow-wrap:anywhere}
+#controls select,#output select{min-width:0;max-width:100%}
+.lab fieldset{max-height:310px;overflow:auto}
+.lab #controls .row,.lab #output .row{margin-block:1rem}
+.lab #output details{padding:1rem 0;border-top:1px solid #dae3ee}
+.lab #output summary{overflow-wrap:anywhere}
+#status:not(:empty){padding:.7rem;border-left:4px solid #157bb0;background:white;overflow-wrap:anywhere}

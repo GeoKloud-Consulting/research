@@ -117,7 +117,7 @@ async function show(){
  });
  if(tool==='map')save('Save editable map','GeoKloud-map.project.json',()=>window.GKProjectMap?.());
  const inputs={
-  statistics:[['upload',/\.(csv|xlsx)$/i,'table']],
+  cleaning:[['upload',/\.(csv|xlsx)$/i,'table']],advanced:[['upload',/\.(csv|xlsx)$/i,'table']],statistics:[['upload',/\.(csv|xlsx)$/i,'table']],
   environment:[['site-file',/\.csv$/i,'observations']],
   map:[['project-file',/\.project\.json$/i,'editable map'],['map-vector',/\.(geojson|csv|gpkg|zip|kml)$/i,'layer'],['map-raster',/\.(tiff?|png|jpe?g)$/i,'image']],
   integrity:[['manuscript',/\.(pdf|docx)$/i,'manuscript'],['sim-files',/\.(pdf|docx|txt)$/i,'comparison']]
