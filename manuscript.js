@@ -20,7 +20,15 @@ function pageText(items){
  }
  return output;
 }
-async function extract(file,progress){
+// Serialize PDF decoding to avoid concurrent worker teardown on slower devices.
+let pdfQueue=Promise.resolve();
+function extract(file,progress){
+ if(!/\.pdf$/i.test(file.name))return decode(file,progress);
+ const next=pdfQueue.then(()=>decode(file,progress));
+ pdfQueue=next.then(()=>{},()=>{});
+ return next;
+}
+async function decode(file,progress){
  if(file.size>20*1024*1024)throw Error('Choose a file under 20 MB.');
  const bytes=new Uint8Array(await file.arrayBuffer());
  if(/\.docx$/i.test(file.name)){
@@ -35,8 +43,8 @@ async function extract(file,progress){
   return {text:wordText(strFromU8(files['word/document.xml'])),note:'Check numbering, hyperlinks, tables and notes. Word list numbers and footnotes may be omitted.'};
  }
  if(!/\.pdf$/i.test(file.name))throw Error('Choose a Word .docx or text-based PDF, or paste the text.');
- const pdf=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/build/pdf.min.mjs');
- pdf.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/build/pdf.worker.min.mjs';
+ const pdf=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/pdf.min.mjs');
+ pdf.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/pdf.worker.min.mjs';
  const task=pdf.getDocument({data:bytes,isEvalSupported:false,disableFontFace:true,useSystemFonts:false,stopAtErrors:true});
  try{
   const doc=await task.promise;
@@ -55,3 +63,4 @@ async function extract(file,progress){
 }
 if(typeof module==='object')module.exports={pageText,extract};else root.GKManuscript={extract};
 })(globalThis);
+

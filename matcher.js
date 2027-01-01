@@ -1,6 +1,22 @@
 (function(root){
 'use strict';
-const words=text=>Array.from(text.matchAll(/[\p{L}\p{N}]+/gu),m=>({key:m[0].toLowerCase(),start:m.index,end:m.index+m[0].length}));
+// Keep offsets into the original passage. Rejoin a line break only when the
+// unbroken spelling is attested, so genuine compounds keep their two tokens.
+const keyOf=s=>s.replace(/[ﬀﬁﬂﬃﬄ]/g,c=>c.normalize('NFKC')).toLowerCase();
+function words(text,known){
+ const tokens=Array.from(text.matchAll(/[\p{L}\p{N}]+/gu),m=>({key:keyOf(m[0]),start:m.index,end:m.index+m[0].length}));
+ if(!/[-\u00ad]\s*\n|\u00ad/u.test(text))return tokens;
+ const vocabulary=new Set(tokens.map(t=>t.key)),out=[];
+ for(const t of tokens){
+  const prev=out.at(-1);
+  if(prev&&/^(?:\u00ad|[-\u00ad][ \t]*\r?\n[ \t]*)$/u.test(text.slice(prev.end,t.start))&&
+     /^\p{Ll}/u.test(text.slice(t.start,t.end))&&/^\p{L}+$/u.test(prev.key+t.key)&&
+     (known?.has(prev.key+t.key)||vocabulary.has(prev.key+t.key))){
+   prev.key+=t.key;prev.end=t.end;
+  }else out.push(t);
+ }
+ return out;
+}
 const stem=w=>w.length>4?w.replace(/s$/,''):w;
 const terms=s=>new Set(words(s).map(t=>stem(t.key)).filter(w=>w.length>2));
 // A region and a generic method can help rank results, but do not establish a subject.
@@ -107,6 +123,7 @@ function engine(body,repeat=false,completeText=null){
   if(!index.has(w))index.set(w,[]);
   if(index.get(w).length<13)index.get(w).push(b);
  }
+ const vocabulary=new Set(keys);
  const anchors=new Map(),matches=[],sources=[],repeats=new Set();
  const gram=(a,i,n)=>a.slice(i,i+n).join(' ');
  const excerpt=(text,t,i,n)=>text.slice(t[i].start,t[i+n-1].end);
@@ -133,7 +150,7 @@ function engine(body,repeat=false,completeText=null){
   if(!anchors.has(a))anchors.set(a,[]);
   if(anchors.get(a).length<=12)anchors.get(a).push(i);
  }
- function merge(hits,source,local,positions,other){
+ function merge(hits,source,local,positions,other,probe){
   function emit(){
    if(first<0)return;
    const j=positions?.get(first);
@@ -151,13 +168,14 @@ function engine(body,repeat=false,completeText=null){
     first=i;
    }
    last=i+10;
-   if(source){local.fill(1,i,last);covered.fill(1,i,last)}
+   if(source){local.fill(1,i,last);if(!probe)covered.fill(1,i,last)}
   }
   emit();
  }
  if(repeat)merge(repeats,null);
- function compare(source){
-  const other=words(source.text),a=other.map(t=>t.key);
+ function compare(source,probe=false){
+  const before=matches.length;
+  const other=words(source.text,vocabulary),a=other.map(t=>t.key);
   if(a.length<10)return false;
   const positions=new Map(),hits=new Set(),seen=new Set(),local=new Uint8Array(keys.length),reverse=new Uint8Array(a.length);
   for(let j=0;j+10<=a.length;j++){
@@ -168,12 +186,13 @@ function engine(body,repeat=false,completeText=null){
     for(const i of exact.get(key)){hits.add(i);positions.set(i,j)}
    }
   }
-  merge(hits,source,local,positions,other);
+  if(probe&&hits.size)return true;
+  merge(hits,source,local,positions,other,probe);
   const sum=arr=>arr.reduce((n,v)=>n+v,0);
   const forward=sum(local),back=sum(reverse);
   const identical=!!original&&source.kind==='document'&&original===canonical(source.completeText);
   const substantial=forward>=100||(forward>=40&&(back*2>=a.length||forward*4>=keys.length));
-  details.push({name:source.name,kind:source.kind,forward,back,size:a.length,identical,substantial,identity:source.identity||''});
+  if(!probe)details.push({name:source.name,kind:source.kind,forward,back,size:a.length,identical,substantial,identity:source.identity||''});
   // Probe 12-word windows around a shared three-word anchor. Never add these to the score.
   for(let j=0;j+3<=a.length;j++){
    const positions=anchors.get(gram(a,j,3));
@@ -226,11 +245,18 @@ function engine(body,repeat=false,completeText=null){
     local.fill(1,d.start,d.end);
    }
   }
+  if(probe){
+   const found=matches.length>before;
+   matches.length=before;
+   return found;
+  }
   sources.push(source.name);
   return true;
  }
- return {compare,finish:()=>({body,count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches,details})};
+ // Probe candidate text without adding a source, a match or any coverage.
+ return {compare:source=>compare(source),probe:text=>compare({text,name:'candidate'},true),finish:()=>({body,count:covered.reduce((n,x)=>n+x,0),total:keys.length,sources,matches,details})};
 }
 const api={phrases,engine,rank,percent,header,titleCandidate,titleMatch};
 if(typeof module==='object')module.exports=api;else root.GKMatcher=api;
 })(globalThis);
+

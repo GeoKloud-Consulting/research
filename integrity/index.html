@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="/suite.css">
   <link rel="stylesheet" href="/integrity.css">
   <script src="/integrity.js?v=2" defer></script>
-  <script src="/manuscript.js?v=5" defer></script>
+  <script src="/manuscript.js?v=reader" defer></script>
   <script src="/integrity-ui.js?v=5" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/matcher.js?v=31"></script><script defer src="/similarity.js?v=report-date"></script>
+<script defer src="/matcher.js?v=passages"></script><script defer src="/similarity.js?v=evidence"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -55,6 +55,13 @@
 #sim-summary p{margin:.5rem 0}
 #sim-results details{margin:1rem 0}
 @media(min-width:781px){#similarity .suite-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}}
+#sim-summary .coverage-bar{height:.6rem;border-radius:1rem;background:#c7d4df;overflow:hidden;display:flex}
+#sim-summary .coverage-bar span:first-child{background:#08674d}
+#sim-summary .coverage-bar span:last-child{background:#2477a5}
+#sim-results .sim-gaps{padding:.7rem 0;border-top:1px solid #cedee9}
+#sim-results .sim-gaps small{display:block;margin-top:.3rem}
+#sim-results .sim-gaps a{display:inline-block;margin-right:.6rem}
+#sim-output button{white-space:normal}
 </style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -177,7 +184,7 @@
    <textarea id="sim-quotes" rows="5" maxlength="1900"></textarea>
    <p class="small">Up to 12 lines in Deep mode or three in Quick mode, with nine words per line. Delete sensitive wording or turn off excerpt search. Editing the manuscript resets this option.</p></div>
    <div class="import-panel small" id="sim-privacy"><strong>What leaves your browser?</strong>
-    <p>When you click “Check online sources”, Crossref receives the displayed title, search terms and selected DOIs, including the opening DOI. Europe PMC receives the title, up to six keywords per search, selected DOIs, public article IDs and, only if you opt in, the excerpts above. DataCite receives the first keyword search and selected DOIs for fallback lookups. Semantic Scholar and, in Deep mode, OpenAlex may receive selected DOIs and relevant publication DOIs to locate public copies. NCBI receives public article IDs. Zenodo, institutional archives and supported publishers may receive public record or PDF requests. These services can see your IP address.</p>
+    <p>When you click “Check online sources”, Crossref receives the displayed title, search terms and selected DOIs, including the opening DOI. Europe PMC receives the title, up to six keywords per search, selected DOIs, public article IDs and, only if you opt in, the excerpts above. DataCite receives the first keyword search and selected DOIs for fallback lookups. Semantic Scholar and, in Deep mode, OpenAlex and OpenAIRE may receive publication DOIs to locate public text. NCBI receives public article IDs. Zenodo, institutional archives and supported publishers may receive public record or PDF requests. These services can see your IP address.</p>
     <p>Your files and remaining manuscript text stay on this device. Turn off online search to compare files privately.</p>
    </div>
   </div>
@@ -194,7 +201,7 @@
   <h2>Similarity report</h2><p class="small" id="sim-help">Start with a manuscript above. Results appear here after screening.</p>
   <div id="sim-live" hidden><strong id="sim-stage"></strong><progress id="sim-progress" aria-label="Current screening stage"></progress><span id="sim-count"></span><br><button type="button" class="secondary" id="sim-end">Stop and view results</button></div>
   <div id="sim-summary" aria-live="polite"></div>
-  <details id="sim-method"><summary>How to interpret the results</summary><p class="small">The checker works through eligible records returned by the search services. Coverage depends on indexing, access rights, rate limits and browser permissions. It counts each manuscript word once across exact runs of 10 or more words, ignoring case and punctuation. The score includes quotations and excludes the separate reference list. Only identical complete extracted documents after Unicode and spacing normalisation qualify for 100% textual similarity. Missing references, failed searches, limited full text or an unresolved original can prevent a score.</p><p>Review flags cover similar 12-word windows, nearby four-word fragments and short sentences or blocks sharing at least eight informative terms with high vocabulary overlap. These signals never increase the exact score. Rephrasing, scans and inaccessible publications can be missed. Quotation and citation labels are hints. Check the context and the original publication.</p></details>
+  <details id="sim-method"><summary>How to interpret the results</summary><p class="small">Deep screening checks available abstracts for shared passages before excluding low-ranked records. Publisher PDFs must match a DOI or title. Reference counts separate article text, summaries and unavailable sources. A summary may be an abstract or a repository description. Coverage depends on indexing, access rights, rate limits and browser permissions. It counts each manuscript word once across exact runs of 10 or more words, ignoring case, punctuation and common typographic ligatures. The checker rejoins words split at line breaks when it finds the unbroken spelling in the text. The score includes quotations and excludes the separate reference list. Only identical complete extracted documents after Unicode and spacing normalisation qualify for 100% textual similarity. Missing references, failed searches, limited full text or an unresolved original can prevent a score.</p><p>Review flags cover similar 12-word windows, nearby four-word fragments and short sentences or blocks sharing at least eight informative terms with high vocabulary overlap. These signals never increase the exact score. Rephrasing, scans and inaccessible publications can be missed. Quotation and citation labels are hints. Check the context and the original publication.</p></details>
   <button class="secondary" id="sim-save" hidden>Download report (HTML)</button>
   <button class="secondary" type="button" id="sim-print" hidden>Print / Save PDF</button><div id="sim-results"></div>
  </div>
@@ -219,3 +226,4 @@
   </a>
 </body>
 </html>
+

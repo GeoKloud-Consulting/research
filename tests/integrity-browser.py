@@ -26,6 +26,11 @@ def route(r):
   return r.fulfill(body='<pmc-articleset><article><body><p>'+body+'</p></body></article></pmc-articleset>',headers={'Access-Control-Allow-Origin':'*'})
  if 'holdthisquery' in requests[-1]:
   return r.fulfill(status=503,headers={'Access-Control-Allow-Origin':'*'})
+ if 'query.bibliographic=astronomy' in requests[-1]:
+  result={'message':{'items':[{'DOI':'10.7777/clue','title':['Orchard drainage'],'abstract':body},{'DOI':'10.7777/no','title':['Fruit markets'],'abstract':'the other paper described export prices and how diverse products reach local consumers'}]}}
+ if 'api.openaire.eu' in u.hostname and '10.5555/paper' in requests[-1]:
+  work={'pid':{'@classid':'doi','$':'10.5555/paper'},'description':{'$':'Repository description of work addressing land use and other aspects of flood risks for informal settlements in large urban catchments.'}}
+  result={'response':{'results':{'result':[{'metadata':{'oaf:entity':{'oaf:result':work}}}]}}}
  if u.hostname=='api.semanticscholar.org':
   doi=u.path.split('DOI:')[-1]
   if doi.startswith('10.9999/demo'):

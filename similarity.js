@@ -43,8 +43,13 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
  const metric=node('strong',(partial?'Stopped · partial results. ':'')+score);metric.className='sim-metric';
  summary.append(metric);
  if(diagnostics.length){
-  const full=diagnostics.filter(d=>d.full).length;
-  summary.append(node('p',diagnostics.filter(d=>d.compared).length+' of '+diagnostics.length+' requested DOIs compared · '+full+(full===1?' article body':' article bodies')));
+  const full=diagnostics.filter(d=>d.full).length,read=diagnostics.filter(d=>d.compared).length;
+  const bar=node('div','');bar.className='coverage-bar';bar.setAttribute('aria-hidden','true');
+  for(const n of [full,read-full]){
+   const segment=node('span','');segment.style.width=(n*100/diagnostics.length)+'%';bar.append(segment);
+  }
+  summary.append(node('p',read+' of '+diagnostics.length+' requested DOIs compared · '+full+(full===1?' article body':' article bodies')),bar,
+   node('p',(read-full)+' summaries only · '+(diagnostics.length-read)+(partial?' incomplete':' unavailable')));
  }
  function warning(title,description){
   const alert=node('div','');alert.className='sim-alert';alert.append(node('strong',title),node('p',description));summary.append(alert);
@@ -59,7 +64,8 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
   const d=large[0];
   warning('Substantial overlap with a single source',d.name+' · '+d.forward+' manuscript words match. '+d.back+' of '+d.size+' source words appear in the manuscript. Review quotations and attribution.');
  }
- summary.append(node('p',coverage),node('p','Article bodies or documents · '+bodies+' | Abstracts · '+(sources.length-bodies)));
+ const summaries=details.filter(d=>d.kind==='summary').length;
+ summary.append(node('p',coverage),node('p','Article bodies or documents · '+bodies+' | Abstracts · '+(sources.length-bodies-summaries)+(summaries?' | Repository summaries · '+summaries:'')));
  if(sources.length)summary.append(node('p',count+' of '+total+' words matched exactly · '+exact+' exact passages · '+near+' for review'));
  if(!same&&limited&&(missingOriginal||count===total))summary.append(node('p',missingOriginal?'Complete original unavailable. Add it for a direct comparison.':count===total?'The body matches. Complete document identity is unverified.':'Coverage is limited.'));
  summary.append(node('p','Similarity alone cannot establish plagiarism or originality.'));
@@ -76,7 +82,7 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
    const {name,forward,back,size}=item;
    const url=urlFor(name),p=node('article','');
    p.append(node('p',url?name.slice(0,-url.length).replace(/ · $/,''):name));
-   p.append(node("p","Manuscript · "+forward+" / "+total+" words"),node("p", (item.kind==="abstract"?"Abstract":item.kind==="article"?"Article body":"Source body")+" · "+back+" / "+size+" words matched"+(back?" ("+percent(back,size)+" of this source)":"")));
+   p.append(node("p","Manuscript · "+forward+" / "+total+" words"),node("p", (item.kind==="summary"?"Repository summary":item.kind==="abstract"?"Abstract":item.kind==="article"?"Article body":"Source body")+" · "+back+" / "+size+" words matched"+(back?" ("+percent(back,size)+" of this source)":"")));
    if(url){const a=link(url);a.textContent=url;p.append(a)}
    d.append(p);
   }
@@ -84,10 +90,17 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
  }
  if(notes.length||diagnostics.length){
   const d=node('details','');d.append(node('summary','Reference coverage and retrieval gaps'));
-  for(const entry of diagnostics){
+  if(diagnostics.some(d=>!d.full))d.append(node('p','For a direct comparison, open the publication and add a copy you have permission to use under Additional comparisons.'));
+  for(const entry of [...diagnostics].sort((a,b)=>(+!!a.compared + +!!a.full)-(+!!b.compared + +!!b.full))){
    const a=link('https://doi.org/'+entry.id.split('/').map(encodeURIComponent).join('/'));
    a.textContent=entry.id;
-   const p=node('p','');p.append(a,' · '+[entry.reason,entry.detail].filter(Boolean).join(' · '));d.append(p);
+   const p=node('div','');p.className='sim-gaps';
+   p.append(node('strong',entry.reason));
+   if(entry.title)p.append(node('div',entry.title));
+   p.append(a);
+   if(entry.publicFile){const pdf=link(entry.publicFile);pdf.textContent='Verified PDF ↗';p.append(pdf)}
+   if(entry.detail&&!entry.compared)p.append(node('small',entry.detail));
+   d.append(p);
   }
   for(const note of notes)d.append(node('p',note));
   appendix.prepend(d);
@@ -131,7 +144,7 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
  results.append(appendix);
  reportBody.append(appendix.cloneNode(true),$('sim-method').cloneNode(true));
  for(const d of reportBody.querySelectorAll('details'))d.open=true;
- report='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoKloud similarity report</title><style>body{font:16px/1.6 system-ui;color:#132843;max-width:820px;margin:auto;padding:4%;overflow-wrap:anywhere}h1{border-bottom:4px solid #1571ac}strong{display:block}.sim-alert{border-left:4px solid #af3919;background:#fff3eb;padding:1em;margin:1em 0}article,details{padding:1em 0;border-top:1px solid #bccddd}.sim-metric{color:#105487;font-size:1.6em}mark{background:#ffe7ab}mark.review{background:#dbeaff}blockquote{margin:1em 0;padding:1em;background:#f3f7fb}h1{color:#0b3156}a{color:#005784}@media print{article{break-inside:avoid}summary{font-weight:bold}}</style></head><body>'+reportBody.outerHTML+'</body></html>';
+ report='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoKloud similarity report</title><style>body{font:16px/1.6 system-ui;color:#132843;max-width:820px;margin:auto;padding:4%;overflow-wrap:anywhere}h1{border-bottom:4px solid #1571ac}strong{display:block}.sim-gaps{border-top:1px solid #d7e2ea;padding:10px 0}.sim-gaps small{display:block}.sim-gaps a{margin-right:1em}.sim-alert{border-left:4px solid #af3919;background:#fff3eb;padding:1em;margin:1em 0}article,details{padding:1em 0;border-top:1px solid #bccddd}.sim-metric{color:#105487;font-size:1.6em}mark{background:#ffe7ab}mark.review{background:#dbeaff}blockquote{margin:1em 0;padding:1em;background:#f3f7fb}h1{color:#0b3156}a{color:#005784}@media print{article{break-inside:avoid}summary{font-weight:bold}}</style></head><body>'+reportBody.outerHTML+'</body></html>';
  $('sim-save').hidden=false;
 }
 function suggest(body){
@@ -284,7 +297,7 @@ $('sim-form').onsubmit=async event=>{
    $('sim-stage').textContent=label;
    const bar=$('sim-progress');
    if(total){bar.max=total;bar.value=done}else bar.removeAttribute('value');
-   $('sim-count').textContent=seen.size+' online comparisons · '+full+' article bodies · '+short+' abstracts';
+   $('sim-count').textContent=seen.size+' online comparisons · '+full+' article bodies · '+short+' summaries';
    status.textContent=label+(total?' · '+done+' of '+total:'');
   }
   $('sim-cancel').onclick=()=>{
@@ -400,12 +413,20 @@ $('sim-form').onsubmit=async event=>{
    function trusted(value){
     try{
      const u=new URL(value);
-     const domains=['plos.org','mdpi.com','frontiersin.org','nature.com','springer.com','biomedcentral.com','arxiv.org','zenodo.org','ijsshr.in','copernicus.org','scielo.br','bmj.com','oup.com','hal.science','osf.io','biorxiv.org','medrxiv.org','repository.cam.ac.uk','ora.ox.ac.uk','eprints.whiterose.ac.uk','discovery.ucl.ac.uk','repository.up.ac.za','openknowledge.worldbank.org','openknowledge.fao.org','repository.unilag.edu.ng','ir.library.ui.edu.ng','dspace.mit.edu','dash.harvard.edu','escholarship.org','research.wur.nl','edepot.wur.nl','repository.tudelft.nl','eprints.lse.ac.uk','repository.ubn.ru.nl','core.ac.uk'];
+     const domains=['mdpi-res.com','plos.org','mdpi.com','frontiersin.org','nature.com','springer.com','biomedcentral.com','arxiv.org','zenodo.org','ijsshr.in','copernicus.org','scielo.br','bmj.com','oup.com','hal.science','osf.io','biorxiv.org','medrxiv.org','repository.cam.ac.uk','ora.ox.ac.uk','eprints.whiterose.ac.uk','discovery.ucl.ac.uk','repository.up.ac.za','openknowledge.worldbank.org','openknowledge.fao.org','repository.unilag.edu.ng','ir.library.ui.edu.ng','dspace.mit.edu','dash.harvard.edu','escholarship.org','research.wur.nl','edepot.wur.nl','repository.tudelft.nl','eprints.lse.ac.uk','repository.ubn.ru.nl','core.ac.uk'];
      if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&domains.some(d=>u.hostname===d||u.hostname.endsWith('.'+d)))return u.href;
     }catch{}
    }
    function pdfLinks(row){
     const links=(row.links||[]).map(trusted).filter(Boolean);
+    // MDPI's public archive uses the journal slug, volume and article number.
+    // Only use known DOI layouts. Verify the downloaded article before comparing it.
+    const mdpi=row.key.match(/^10\.3390\/(urbansci|buildings|rs|land|sustainability|water|forests|atmos|ijerph|ijgi|climate|agriculture|drones)(\d{1,2})(\d{2})(\d{4})$/);
+    if(mdpi){
+     const journal=mdpi[1]==='rs'?'remotesensing':mdpi[1];
+     const file=journal+'-'+mdpi[2].padStart(2,'0')+'-'+mdpi[4].padStart(5,'0');
+     links.unshift('https://mdpi-res.com/d_attachment/'+journal+'/'+file+'/article_deploy/'+file+'.pdf');
+    }
     const arxiv=row.key.match(/^10\.48550\/arxiv\.(\d{4}\.\d{4,5}(?:v\d+)?)$/i);
     if(arxiv)links.push('https://arxiv.org/pdf/'+arxiv[1]);
     const article=row.key.match(/^10\.47191\/ijsshr\/v(\d+)-i(\d+)-(\d+)$/i);
@@ -444,11 +465,16 @@ $('sim-form').onsubmit=async event=>{
       const pdf=await GKManuscript.extract(file,()=>{});
       if(!live())return;
       const content=GKIntegrity.split(pdf.text).body;
-      const doi=GKIntegrity.doiOf(GKMatcher.header(content));
-      if(doi?doi!==row.key:!GKMatcher.titleMatch(content,row.title))continue;
+      const front=content.slice(0,3500).split(/^\s*(?:references|bibliography)\b/im)[0];
+      const mentions=[...front.matchAll(/\b10\.\d{4,9}\/\s*[^\s<>"\u201c\u201d]+/ig)]
+       .map(m=>GKIntegrity.doiOf(m[0].replace(/\/\s+/,'/'))).filter(Boolean);
+      const titleMatch=GKMatcher.titleMatch(content,row.title);
+      if(mentions.length?mentions[0]!==row.key:!titleMatch)continue;
+      if(new URL(url).hostname==='mdpi-res.com'&&!mentions.includes(row.key))continue;
       if(content.length<100)continue;
       row.body=content;row.pdfHost=new URL(url).hostname;
       if(!pdf.incomplete)row.complete=pdf.text;
+      if(row.pdfHost==='mdpi-res.com')row.publicFile=url;
       return;
      }catch{if(!live())return}
     }
@@ -487,6 +513,26 @@ $('sim-form').onsubmit=async event=>{
     await xmlFor(row);
     if(!row.body&&live()&&(pdfLinks(row).length||/^10\.5281\/zenodo\.\d+$/.test(row.key)))try{await documentFor(row)}catch{}
    }
+   const array=value=>value==null?[]:Array.isArray(value)?value:[value];
+   async function openAire(row){
+    const result=await json('https://api.openaire.eu/search/publications?doi='+encode(row.key)+'&format=json');
+    for(const hit of array(result.response?.results?.result)){
+     const work=hit.metadata?.['oaf:entity']?.['oaf:result'];
+     if(!work||!array(work.pid).some(p=>p['@classid']==='doi'&&GKIntegrity.doiOf(String(p.$))===row.key))continue;
+     row.title||=plain(array(work.title)[0]?.$).slice(0,300);
+     if(!row.text){
+      const desc=array(work.description).map(d=>plain(d.$)).filter(t=>t.split(/\s+/).length>=20&&!/^https?:/i.test(t)).sort((a,b)=>b.length-a.length)[0];
+      if(desc){row.text=desc.slice(0,40000);row.provider='OpenAIRE';row.summary=true}
+     }
+     for(const copy of array(work.children?.instance)){
+      if(copy.accessright?.['@classid']!=='OPEN')continue;
+      for(const link of [...array(copy.url),...array(copy.webresource).flatMap(w=>array(w.url))]){
+       const url=trusted(link?.$);
+       if(url&&/\.pdf(?:[?#]|$)|\/bitstream\/|\/article_deploy\//i.test(url))(row.links??=[]).push(url);
+      }
+     }
+    }
+   }
    async function resolve(row){
     const id=row.key,errors=[];
     row.errors=errors;
@@ -503,7 +549,7 @@ $('sim-form').onsubmit=async event=>{
     if(!live())return;
     await copies(row);
     if(row.body||!live()||!id.startsWith('10.'))return;
-    if(row.ref||row.identity||row.phrase){
+    if(row.ref||row.identity||row.phrase||row.rescued){
      try{
       const a=await json('https://api.semanticscholar.org/graph/v1/paper/DOI:'+encode(id)+'?fields=title,abstract,externalIds,openAccessPdf');
       if(GKIntegrity.doiOf(a.externalIds?.DOI||'')===id){
@@ -517,7 +563,11 @@ $('sim-form').onsubmit=async event=>{
      }catch{errors.push('Semantic Scholar lookup unsuccessful')}
     }
     if(row.body||!live())return;
-    if(deep&&(row.ref||row.identity||row.phrase||row.score>=12)){
+    if(deep&&(row.ref||row.identity||row.phrase||row.rescued)){
+     try{await openAire(row);await copies(row)}catch{errors.push('OpenAIRE unavailable')}
+    }
+    if(row.body||!live())return;
+    if(deep&&(row.ref||row.identity||row.phrase||row.rescued||row.score>=12)){
      try{
       const a=await json('https://api.openalex.org/works/https://doi.org/'+encode(id));
       if(GKIntegrity.doiOf(a.doi||'')===id){
@@ -549,17 +599,18 @@ $('sim-form').onsubmit=async event=>{
       if(!live())return;
       if(!row.identity&&GKMatcher.titleMatch(doc.body,row.title))row.identity='Title match';
       const url=row.id?'https://europepmc.org/articles/'+row.id:'https://doi.org/'+row.key;
-      const kind=row.pdfHost?'PDF · '+row.pdfHost:row.body?'Open article · '+row.provider:row.text?'Abstract · '+row.provider:'Metadata only';
+      const kind=row.pdfHost?'PDF · '+row.pdfHost:row.body?'Open article · '+row.provider:row.text?(row.summary?'Repository summary · ':'Abstract · ')+row.provider:'Metadata only';
       const name=(row.ref&&!row.identity?'Referenced · ':'')+kind+' · '+(row.title||row.key)+' · '+url;
       if(row.identity)identified.push({name,identity:row.identity});
-      const compared=scan.compare({name,text:row.body||row.text||'',kind:row.complete?'document':row.body?'article':'abstract',completeText:row.complete});
+      const compared=scan.compare({name,text:row.body||row.text||'',kind:row.complete?'document':row.body?'article':row.summary?'summary':'abstract',completeText:row.complete});
       if(compared){
        seen.add(row.key);
        if(row.body)full++;else short++;
       }
       if(!row.body&&(row.tried||row.xmlTried||row.zen))unreadable++;
       if(row.ref)outcomes.set(row.key,{id:row.key,compared,full:!!row.body&&compared,
-       reason:compared?(row.body?'Article text compared':'Abstract only'):row.title?'Metadata only · no usable text':'No readable record',
+       title:row.title,publicFile:row.publicFile,
+       reason:compared?(row.body?'Article text compared':row.summary?'Repository summary only':'Abstract only'):row.title?'Metadata only · no usable text':'No readable record',
        detail:row.body?'':row.errors.join(' · ')});
       delete row.body;delete row.complete;
       progress(label,++done,rows.length);
@@ -581,10 +632,25 @@ $('sim-form').onsubmit=async event=>{
    if(!live())return;
    const topics=[...pool.values()].filter(row=>!row.ref);
    const ranked=rank(topics);
+   // A weak title is insufficient grounds to discard direct passage evidence.
+   const retained=new Set(ranked.map(r=>r.key));
+   const excluded=topics.filter(row=>!retained.has(row.key));
+   let probed=0,rescued=0;
+   if(deep){
+    for(let i=0;i<excluded.length;i++){
+     if(!live())return;
+     if(i%12===0){progress('Checking lower-ranked summaries',i,excluded.length);await pause(0)}
+     const row=excluded[i];
+     if(!row.text||row.text.split(/\s+/).length<10)continue;
+     probed++;
+     if(scan.probe(row.text)){ranked.unshift({...row,rescued:true});rescued++}
+    }
+   }
+   if(!live())return;
    await compareRows(ranked,'Comparing related publications');
    if(!live())return;
    diagnostics.push(...requested.map(id=>outcomes.get(id)));
-   notes.push((deep?'Deep':'Quick')+' screening · '+(topics.length-ranked.length)+' topic candidates excluded by relevance.');
+   notes.push(deep?'Lower-ranked records · '+probed+' summaries screened locally, '+rescued+' retained for shared wording, '+(excluded.length-probed)+' lacked a usable summary.':'Quick screening · '+excluded.length+' lower-ranked candidates skipped.');
    if(unreadable)notes.push('Full texts unavailable · '+unreadable+'. Abstracts used where available.');
    if(failures.size)notes.push('Some searches failed · '+[...failures].join(', ')+'.');
   }
@@ -596,3 +662,4 @@ $('sim-form').onsubmit=async event=>{
  finally{if(live()){$('sim-live').hidden=true;$('sim-run').disabled=false;$('sim-cancel').hidden=true}}
 };
 })();
+
