@@ -5,6 +5,12 @@ const methods=node?require('./methods'):root.GKMethods;
 const briefs=node?require('./brief'):root.GKBrief;
 const aoi=node?require('./aoi'):root.GKAoi;
 const commands={
+ 'workspace':['workspace','Organise project files'],
+ 'statistics':['statistics','Analyse a spreadsheet'],
+ 'survey':['questionnaire','Design a questionnaire'],
+ 'gaps':['gaps','Compare evidence gaps'],
+ 'journals':['journals','Find publication venues'],
+ 'observations':['environment','Map field observations'],
  'build-methodology':['planner','Refine the study design'],
  'discover':['discovery','Find publications'],
  'find-data':['imagery','Search satellite imagery'],

@@ -23,7 +23,9 @@
   <script defer src="/environment.js"></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-</head>
+<link rel="stylesheet" href="/lab/lab.css">
+<script defer src="/discovery/office.js"></script><script defer src="/lab/kit.js"></script><script defer src="/lab/sites.js"></script>
+<style>#observations-map{scroll-margin-top:6rem}#site-map{height:350px;background:#eef5fa;border-radius:.5rem}#site-map .leaflet-control a{text-decoration:none}#observations-map .leaflet-control{font-size:12px}</style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
@@ -54,7 +56,7 @@
       </nav>
     </div>
   </header>
-<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="/tools/">Research tools</a></nav><h1>Environmental Intelligence Portal</h1><p>Select an area and a period to explore rainfall, vegetation, flood extent or land cover.</p><a class="secondary" href="/enquiry/?quote=environment">Request a monitoring report →</a></div></section><section class="section"><div class="wrap suite-grid"><div id="analysis"><h2>Study area</h2><div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
+<main id="main"><section class="page-intro"><div class="wrap"><nav class="breadcrumbs"><a href="/tools/">Research tools</a></nav><h1>Environmental Intelligence Portal</h1><p>Select an area and a period to explore rainfall, vegetation, flood extent or land cover.</p><a class="secondary" href="/enquiry/?quote=environment">Request a monitoring report →</a> <a class="secondary" href="#observations-map">Map field observations ↓</a></div></section><section class="section"><div class="wrap suite-grid"><div id="analysis"><h2>Study area</h2><div class="aoi-picker"><div id="aoi-map" role="region" aria-label="Study area basemap"></div>
 <div id="flood-legend" hidden><span>New water</span><span>Water seen before</span><span>Unknown</span></div>
 <div id="aoi-actions"><button type="button" class="primary" id="pick" aria-pressed="false">Select area</button><button type="button" class="secondary" id="extent">Use map view</button><button type="button" class="secondary" id="fit-area">Fit selection</button><button type="button" class="secondary" id="aoi-clear">Clear</button></div>
 <details><summary>Use a file’s bounds</summary><label for="aoi-file">Shapefile, KML, CSV or GeoJSON</label><input type="file" multiple id="aoi-file" accept=".geojson,.json,.kml,.csv,.zip,.shp,.shx,.dbf,.prj,.cpg"><p class="small">Shapefile ZIP or matching .shp, .dbf and .prj files together. Without .prj use WGS84. CSV needs longitude and latitude columns. Up to 4 MB, 500 features and 30,000 coordinates. The blue rectangle sets the search area. Single points receive a small margin.</p></details><span id="aoi-note" role="status"></span><span id="aoi-error"></span></div><label for="bbox">West, south, east, north · maximum 5° × 5°</label><input id="bbox" maxlength="120" placeholder="7.25, 8.8, 7.65, 9.2"><label for="indicator">Indicator</label><select id="indicator"><option value="rainfall">Rainfall</option><option value="flood">Flood extent</option><option value="vegetation">Vegetation</option><option value="land-cover">Land cover</option></select><div class="period"><div><label for="mode">Period</label><select id="mode"><option value="year">Year</option><option value="range">Date range</option></select></div>
@@ -84,7 +86,18 @@
   <p>For an event, choose a short date range around it. The optional Earth Engine script uses more observations and a different baseline rule. Its estimate can differ.</p>
  </details>
 </section>
-<div class="result-links" id="scene-links"></div><p role="status" id="summary"></p><div id="bars"></div><button class="secondary" id="csv-save" hidden>Download CSV</button><h2>Source datasets</h2><div id="related" class="resource-list"></div></div></div></section></main>
+<div class="result-links" id="scene-links"></div><p role="status" id="summary"></p><div id="bars"></div><button class="secondary" id="csv-save" hidden>Download CSV</button><h2>Source datasets</h2><div id="related" class="resource-list"></div></div></div></section><section class="lab" id="observations-map"><div class="wrap lab-body"><h2>Geospatial Intelligence Dashboard</h2><p>Compare measurements across sites and dates. Use one indicator and consistent units.</p><div class="layout"><div class="panel">
+<label>Indicator and unit<input id="site-unit" placeholder="Rainfall (mm)"></label>
+<label>Load CSV<input id="site-file" type="file" accept=".csv,.tsv"></label>
+<label>Or paste observations<textarea id="site-paste" rows="7" placeholder="site,longitude,latitude,date,value"></textarea></label>
+<p class="hint">Use the five column names above, decimal degrees in WGS84 and dates in YYYY-MM-DD format. Keep site coordinates consistent across visits.</p>
+<label><input type="checkbox" id="tiles">Use OpenStreetMap background tiles. The tile service receives the approximate map area.</label>
+<div class="row"><button class="primary" id="site-run">Map observations</button><button id="site-demo">Try example</button></div>
+<p id="site-note" role="status"></p></div><div class="panel">
+<div id="site-out" hidden><h3 id="site-title"></h3><div class="row"><label>Baseline<select id="date1"></select></label><label>Comparison<select id="date2"></select></label></div>
+<div id="site-map" role="region" aria-label="Mapped field observations"></div>
+<p class="hint">Blue indicates an increase, orange a decrease, grey no change. Larger circles indicate greater absolute change. A single date shows observed values.</p><div id="site-summary"></div></div>
+<p id="site-empty">Load measurements to see a map, changes at matched sites and a downloadable dataset.</p></div></div></div></section></main>
   <footer class="site-footer"><div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand"><strong>GeoKloud Consulting</strong><p>Research &amp; Intelligence Centre</p><a href="mailto:geokloudconsulting@gmail.com">geokloudconsulting@gmail.com</a>

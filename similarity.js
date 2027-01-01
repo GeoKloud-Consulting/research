@@ -106,11 +106,22 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
   appendix.prepend(d);
  }
  matches.sort((a,b)=>Number(a.internal)-Number(b.internal)||Number(!!a.technical)-Number(!!b.technical)||Number(!!a.near)-Number(!!b.near)||a.position-b.position);
+ const external=matches.filter(m=>!m.internal);
+ const exactSources=details.filter(d=>d.forward>0);
+ const flagged=external.filter(m=>!m.technical&&!m.quoted&&m.note.startsWith('No nearby'));
+ const stats=node('div','');stats.className='review-stats';
+ for(const [value,label] of [[exactSources.length,'Sources with exact text'],[flagged.length,'Attribution checks'],[external.filter(m=>m.quoted).length,'Possible quotes']]){
+  const box=node('div','');box.append(node('strong',String(value)),node('span',label));stats.append(box);
+ }
+ summary.append(stats);
+ if(external.length)summary.append(node('p','Attribution checks flag passages without a recognised nearby citation or quotation. Verify context manually.'));
  const reportBody=document.createElement('main');
  reportBody.append(node('h1','GeoKloud · Research Integrity Report'),node('p',new Date().toUTCString()),summary.cloneNode(true));
+ let view,reading;
  const ranges=matches.filter(m=>!m.internal).sort((a,b)=>a.start-b.start);
  if(ranges.length){
   const viewer=node('details',''),page=node('div','');
+  view=viewer;reading=page;
   viewer.append(node('summary','View highlighted manuscript'),node('p','Gold indicates exact text. Blue indicates wording for review. The full manuscript stays on this page and is excluded from downloads.'));
   page.className='sim-body';page.tabIndex=0;
   const spans=ranges.flatMap(m=>[[m.start,1,m.near?1:0],[m.end,-1,m.near?1:0]]).sort((a,b)=>a[0]-b[0]);
@@ -119,7 +130,7 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
    if(at>cursor){
     const text=body.slice(cursor,at);
     if(active[0]||active[1]){
-     const mark=node('mark',text);if(!active[0])mark.className='review';page.append(mark);
+     const mark=node('mark',text);if(!active[0])mark.className='review';mark.dataset.offset=cursor;page.append(mark);
     }else page.append(text);
    }
    cursor=at;active[kind]+=delta;
@@ -127,7 +138,24 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
   page.append(body.slice(cursor));viewer.append(page);results.append(viewer);
  }
  const labels={fragment:'Separated fragments',reordered:'Reordered fragments',lexical:'Similar vocabulary',close:'Close wording'};
- const minor=node('details','');minor.append(node('summary','Lower priority · possible technical lists'));
+ const controls=node('section',''),kind=node('select',''),source=node('select',''),cards=node('div',''),counter=node('p','');
+ kind.setAttribute('aria-label','Passage type');source.setAttribute('aria-label','Filter passages by source');
+ for(const label of ['All passages','Exact wording','Attribution checks','Close or rearranged','Possible quotations','Technical lists','Repetition'])kind.add(new Option(label,label));
+ source.add(new Option('All matching sources',''));
+ for(const name of new Set(matches.map(m=>m.source)))source.add(new Option(name.slice(0,110),name));
+ const back=node('button','Previous'),next=node('button','Next');
+ back.type=next.type='button';back.className=next.className='secondary';
+ controls.append(node('h3','Review passages'),kind,source,counter);
+ if(matches.length)results.append(controls,cards,back,next);
+ const entries=[];let offset=0;
+ function show(){
+  const list=entries.filter(({m})=>(!source.value||source.value===m.source)&&[true,!m.internal&&!m.near,flagged.includes(m),!!m.near&&!m.technical,m.quoted&&!m.internal,m.technical,m.internal][kind.selectedIndex]);
+  counter.textContent=list.length?(offset+1)+'–'+Math.min(list.length,offset+8)+' of '+list.length+' passages':'No passages in this filter.';
+  cards.replaceChildren(...list.slice(offset,offset+8).map(r=>r.card));back.hidden=!offset;next.hidden=offset+8>=list.length;
+ }
+ back.onclick=()=>{offset-=8;show();controls.scrollIntoView({block:'center'})};
+ next.onclick=()=>{offset+=8;show();controls.scrollIntoView({block:'center'})};
+ kind.onchange=source.onchange=()=>{offset=0;show()};
  matches.forEach((m,i)=>{
   const label=m.internal?'Internal repetition':m.technical?'Possible technical list':m.near?labels[m.type]:'Exact wording';
   const card=node('article','');card.className='sim-match';
@@ -136,11 +164,20 @@ function display({body,sources,count,total,matches,details},notes,online,onlineC
   if(m.sourceWord)card.append(node('p','Source word '+m.sourceWord),node('blockquote',m.near||m.sourceText));
   card.append(node('p',(m.quoted?'Possible quotation. ':'')+m.note));
   const url=urlFor(m.source);if(url)card.append(link(url));
-  if(i<40)(m.technical?minor:results).append(card.cloneNode(true));
+  const copy=card.cloneNode(true);
+  if(!m.internal&&view){
+   const jump=node('button','Show in manuscript');jump.className='secondary';jump.type='button';
+   jump.onclick=()=>{
+    view.open=true;
+    reading.querySelectorAll('.selected').forEach(n=>n.classList.remove('selected'));
+    const marks=Array.from(reading.querySelectorAll('mark')).filter(n=>+n.dataset.offset>=m.start&&+n.dataset.offset<m.end);
+    marks.forEach(n=>n.classList.add('selected'));marks[0]?.scrollIntoView({block:'center'});
+   };copy.append(jump);
+  }
+  entries.push({m,card:copy});
   reportBody.append(card);
  });
- if(minor.childElementCount>1)results.append(minor);
- if(matches.length>40)results.append(node('p','Showing 40 matches. Download the report for all passages.'));
+ if(matches.length)show();
  results.append(appendix);
  reportBody.append(appendix.cloneNode(true),$('sim-method').cloneNode(true));
  for(const d of reportBody.querySelectorAll('details'))d.open=true;

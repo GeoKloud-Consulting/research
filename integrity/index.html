@@ -17,7 +17,7 @@
   <script src="/integrity-ui.js?v=5" defer></script>
   <script src="/brief-context.js" defer></script>
   <script defer src="/navigation.js"></script>
-<script defer src="/matcher.js?v=passages"></script><script defer src="/similarity.js?v=evidence"></script>
+<script defer src="/matcher.js?v=passages"></script><script defer src="/similarity.js?v=dashboard"></script>
 <style>
 #similarity{scroll-margin-top:7rem}
 #similarity .wrap{border-top:1px solid #ccd9e4;padding-top:2rem}
@@ -62,6 +62,12 @@
 #sim-results .sim-gaps small{display:block;margin-top:.3rem}
 #sim-results .sim-gaps a{display:inline-block;margin-right:.6rem}
 #sim-output button{white-space:normal}
+.review-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:1rem}
+.review-stats div{padding:.65rem;background:white;border:1px solid #ccdeee;border-radius:8px;font-size:.85rem;line-height:1.35}
+#sim-summary .review-stats strong{font-size:1.6rem;margin:0 0 .2rem;color:#075783}
+#sim-output mark.selected{background:#f9bd4c;outline:2px solid #7a4d09}
+#sim-results select{display:block;max-width:100%;width:100%;margin:.5rem 0}
+#sim-results button{margin:.7rem .4rem .5rem 0}
 </style></head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -198,7 +204,7 @@
   <p role="status" id="sim-status"></p>
  </form>
  <div id="sim-output">
-  <h2>Similarity report</h2><p class="small" id="sim-help">Start with a manuscript above. Results appear here after screening.</p>
+  <h2>Research Integrity Dashboard</h2><p class="small" id="sim-help">Start with a manuscript above. Results appear here after screening.</p>
   <div id="sim-live" hidden><strong id="sim-stage"></strong><progress id="sim-progress" aria-label="Current screening stage"></progress><span id="sim-count"></span><br><button type="button" class="secondary" id="sim-end">Stop and view results</button></div>
   <div id="sim-summary" aria-live="polite"></div>
   <details id="sim-method"><summary>How to interpret the results</summary><p class="small">Deep screening checks available abstracts for shared passages before excluding low-ranked records. Publisher PDFs must match a DOI or title. Reference counts separate article text, summaries and unavailable sources. A summary may be an abstract or a repository description. Coverage depends on indexing, access rights, rate limits and browser permissions. It counts each manuscript word once across exact runs of 10 or more words, ignoring case, punctuation and common typographic ligatures. The checker rejoins words split at line breaks when it finds the unbroken spelling in the text. The score includes quotations and excludes the separate reference list. Only identical complete extracted documents after Unicode and spacing normalisation qualify for 100% textual similarity. Missing references, failed searches, limited full text or an unresolved original can prevent a score.</p><p>Review flags cover similar 12-word windows, nearby four-word fragments and short sentences or blocks sharing at least eight informative terms with high vocabulary overlap. These signals never increase the exact score. Rephrasing, scans and inaccessible publications can be missed. Quotation and citation labels are hints. Check the context and the original publication.</p></details>

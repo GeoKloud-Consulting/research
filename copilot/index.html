@@ -17,8 +17,8 @@
   <script defer src="/aoi.js"></script>
   <script defer src="/environment.js"></script>
   <script defer src="/workflows.js"></script>
-  <script defer src="/copilot.js"></script>
-  <script defer src="/copilot-ui.js"></script>
+  <script defer src="/copilot.js?tools"></script>
+  <script defer src="/copilot-ui.js?tools"></script>
   <script defer src="/navigation.js"></script>
 </head>
 <body>
@@ -93,7 +93,7 @@
           <ol id="flow"></ol>
           <h3>Suggested data sources</h3><ul id="data"></ul>
           <details><summary>Methods and validation</summary><ol id="steps"></ol><ul id="checks"></ul></details>
-          <p id="guidance"></p>
+          <p id="guidance"></p><h3>Continue this study</h3><div class="actions" id="recommended"></div>
           <button class="primary" id="download">Download project plan ↓</button>
         </section>
       </div>

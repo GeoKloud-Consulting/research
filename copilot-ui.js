@@ -34,6 +34,11 @@ function render(project){
  list('checks',plan.checks);
  list('data',brief.data.length?brief.data:plan.sources);
  $('guidance').textContent=[...plan.notes,warning||'Suggested script workflow · '+metric,'Verify source coverage and methods before analysis.'].join(' ');
+ const panel=$('recommended');panel.replaceChildren();
+ const routes=[['survey',/fieldwork|survey|questionnaire|household|interview/i],['statistics',/statistic|regression|correlat|trend|effect|difference|quantitative/i],['gaps',/review|gap|literature|evidence/i],['observations',/field data|sample sites|field observations/i],['journals',/manuscript|journal|publish/i],['workspace',/./]];
+ for(const [command,re] of routes)if(re.test(project.input.question)){
+  const button=document.createElement('button');button.className='secondary';button.textContent=C.commands[command][1];button.onclick=()=>run(command);panel.append(button);
+ }
  $('results').hidden=false;
 }
 function download(project){
@@ -46,8 +51,15 @@ function run(command){
  try{
   const input=read();
   if(command&&C.commands[command][0]&&!input.question&&!input.area&&!input.period&&!input.focus){
-   location.assign('/'+ C.commands[command][0]+'/'+(command==='review-map'?'#quality':''));
+   location.assign('/'+ C.commands[command][0]+'/'+(command==='review-map'?'#quality':command==='observations'?'#observations-map':''));
    return;
+  }
+  if(['workspace','statistics','survey','gaps','journals','observations'].includes(command)){
+   const tool=C.commands[command][0];
+   if(command==='observations'){location.assign('/environment/#observations-map');return}
+   const id='gk-brief-'+crypto.randomUUID();
+   sessionStorage.setItem(id,JSON.stringify({tool,input:{...input,notes:''},expires:Date.now()+1800000}));
+   location.assign('/'+tool+'/#'+id);return;
   }
   if(!$('details').reportValidity())return;
   const project=C.build(input);
